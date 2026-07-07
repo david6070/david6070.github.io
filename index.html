@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interlinear — The Bible in Its Original Tongues</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Frank+Ruhl+Libre:wght@400;500;700&family=GFS+Neohellenic:ital,wght@0,400;0,700&family=Noto+Sans+Syriac&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#1a1712; --parchment:#e8e0cf; --parchment-deep:#ddd2ba;
+    --panel:#f3ecdb; --rule:#c3b697; --gold:#9a7b32; --gold-bright:#c19a3e;
+    --crimson:#7c2e2a; --hebrew:#2c4a3b; --greek:#3a3560; --aramaic:#5a3a52;
+    --muted:#6f6551;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--parchment);
+    background-image:radial-gradient(circle at 20% 10%,rgba(0,0,0,.03) 0%,transparent 40%),radial-gradient(circle at 85% 80%,rgba(124,46,42,.04) 0%,transparent 45%);
+    color:var(--ink); font-family:'Cormorant Garamond',Georgia,serif; line-height:1.5; min-height:100vh;
+  }
+
+  /* Layout: sidebar + reading pane */
+  .shell{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+  @media(max-width:860px){.shell{grid-template-columns:1fr}}
+
+  /* Sidebar */
+  aside{
+    border-right:2px solid var(--ink); background:var(--panel);
+    padding:1.5rem 1rem; overflow-y:auto; max-height:100vh; position:sticky; top:0;
+  }
+  @media(max-width:860px){
+    aside{position:static;max-height:none;border-right:none;border-bottom:2px solid var(--ink)}
+  }
+  .brand{margin-bottom:1.5rem}
+  .brand .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem}
+  .brand h1{font-size:1.9rem;font-weight:600}
+  .brand h1 .g{color:var(--crimson);font-family:'Frank Ruhl Libre',serif}
+  .brand p{font-style:italic;font-size:.92rem;color:var(--muted);margin-top:.2rem}
+
+  .search{width:100%;margin-bottom:1rem}
+  .search input{
+    width:100%;background:var(--parchment);border:1px solid var(--rule);color:var(--ink);
+    font-family:'Cormorant Garamond',serif;font-size:1rem;padding:.5rem .7rem;
+  }
+  .search input:focus{outline:2px solid var(--gold);outline-offset:1px}
+
+  .testament-label{
+    font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--gold);margin:1.2rem 0 .5rem;padding-bottom:.3rem;border-bottom:1px solid var(--rule);
+  }
+  .booklist{list-style:none;display:flex;flex-direction:column;gap:.05rem}
+  .booklist button{
+    width:100%;text-align:left;background:none;border:none;cursor:pointer;
+    font-family:'Cormorant Garamond',serif;font-size:1.08rem;color:var(--ink);
+    padding:.28rem .5rem;display:flex;justify-content:space-between;align-items:center;transition:background .12s;
+  }
+  .booklist button:hover{background:var(--parchment-deep)}
+  .booklist button[aria-current="true"]{background:var(--ink);color:var(--parchment)}
+  .booklist button .aram-dot{width:7px;height:7px;border-radius:50%;background:var(--aramaic);flex:none;margin-left:.4rem}
+  .booklist button.hidden{display:none}
+
+  /* Reading pane */
+  main{padding:2rem 2.5rem 5rem;max-width:60rem}
+  @media(max-width:640px){main{padding:1.5rem 1.2rem 4rem}}
+
+  .reading-head{border-bottom:2px solid var(--ink);padding-bottom:1rem;margin-bottom:.5rem}
+  .reading-head h2{font-size:2.6rem;font-weight:600;line-height:1}
+  .reading-head .meta{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:.5rem}
+
+  /* Chapter nav */
+  .chapternav{display:flex;flex-wrap:wrap;gap:.35rem;margin:1.2rem 0 1.8rem}
+  .chapternav button{
+    font-family:'IBM Plex Mono',monospace;font-size:.75rem;min-width:2.1rem;height:2.1rem;
+    border:1px solid var(--rule);background:transparent;color:var(--muted);cursor:pointer;transition:all .12s;
+  }
+  .chapternav button:hover{border-color:var(--gold);color:var(--ink)}
+  .chapternav button[aria-current="true"]{background:var(--crimson);color:var(--parchment);border-color:var(--crimson)}
+
+  /* Display toggles */
+  .toggles{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:2rem}
+  .toggle{
+    font-family:'IBM Plex Mono',monospace;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;
+    padding:.5rem .8rem;border:1px solid var(--rule);background:transparent;color:var(--muted);cursor:pointer;transition:all .12s;
+  }
+  .toggle[aria-pressed="true"]{background:var(--ink);color:var(--parchment);border-color:var(--ink)}
+  .toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* Verses */
+  .verse{margin-bottom:2rem;padding-left:3rem;position:relative;scroll-margin-top:1rem}
+  .vnum{position:absolute;left:0;top:.05rem;font-family:'Frank Ruhl Libre',serif;font-size:1.4rem;color:var(--crimson);width:2.3rem;text-align:right}
+  .line{padding:.5rem 0;border-bottom:1px dotted var(--parchment-deep)}
+  .line:last-child{border-bottom:none}
+  .line-label{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);width:5rem;vertical-align:top}
+  .line.hidden{display:none}
+
+  .orig-text{font-size:1.65rem;line-height:1.75;display:inline-block;vertical-align:top;max-width:44rem}
+  .heb .orig-text,.ot .orig-text{font-family:'Frank Ruhl Libre',serif;color:var(--hebrew);direction:rtl;unicode-bidi:isolate}
+  .verse.aramaic .orig-text{font-family:'Noto Sans Syriac','Frank Ruhl Libre',serif;color:var(--aramaic)}
+  .nt .orig-text{font-family:'GFS Neohellenic',serif;color:var(--greek);direction:ltr}
+  .eng-text{font-size:1.3rem;display:inline-block;vertical-align:top;max-width:44rem}
+
+  .interlinear-wrap{margin-top:.6rem;padding:.7rem;background:rgba(255,255,255,.28);border-left:2px solid var(--gold)}
+  .interlinear-wrap.hidden{display:none}
+  .il-caption{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.45rem}
+  .interlinear{display:flex;flex-wrap:wrap;gap:.15rem 1rem}
+  .interlinear.rtl{direction:rtl}
+  .iword{display:flex;flex-direction:column;align-items:center;padding:.35rem .25rem;border-bottom:1px solid transparent;transition:background .12s}
+  .iword:hover{background:var(--panel);border-bottom-color:var(--gold)}
+  .iword .w-orig{font-size:1.45rem}
+  .ot .iword .w-orig,.heb .iword .w-orig{font-family:'Frank Ruhl Libre',serif;color:var(--hebrew)}
+  .verse.aramaic .iword .w-orig{font-family:'Noto Sans Syriac','Frank Ruhl Libre',serif;color:var(--aramaic)}
+  .nt .iword .w-orig{font-family:'GFS Neohellenic',serif;color:var(--greek)}
+  .iword .w-tr{font-style:italic;font-size:.82rem;color:var(--muted);direction:ltr}
+  .iword .w-gl{font-size:.9rem;direction:ltr;max-width:9rem;text-align:center}
+  .iword .w-strong{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--gold);direction:ltr}
+
+  .aramaic-badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--parchment);background:var(--aramaic);padding:.1rem .4rem;margin-left:.5rem;vertical-align:middle}
+
+  .loading{color:var(--muted);font-style:italic;font-size:1.2rem;padding:2rem 0}
+  .welcome{color:var(--muted);font-size:1.25rem;line-height:1.6;max-width:36rem;padding:2rem 0}
+  .welcome strong{color:var(--ink)}
+
+  footer{grid-column:1/-1;border-top:1px solid var(--rule);padding:1.5rem 2.5rem;font-size:.85rem;color:var(--muted)}
+  footer code{font-family:'IBM Plex Mono',monospace;font-size:.75rem;color:var(--crimson)}
+
+  /* clickable words */
+  .iword.has-lex{cursor:pointer;border-radius:2px}
+  .iword.has-lex:hover{background:var(--panel);border-bottom-color:var(--gold)}
+  .iword.has-lex:hover .w-orig{color:var(--crimson)}
+  .iword.has-lex:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* lexicon panel */
+  .lex-scrim{position:fixed;inset:0;background:rgba(26,23,18,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .lex-scrim.open{opacity:1;pointer-events:auto}
+  .lex-panel{
+    position:fixed;top:0;right:0;height:100vh;width:min(420px,90vw);
+    background:var(--panel);border-left:2px solid var(--ink);
+    box-shadow:-12px 0 40px rgba(26,23,18,.15);
+    transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);
+    z-index:50;overflow-y:auto;padding:2.2rem 1.8rem;
+  }
+  .lex-panel.open{transform:translateX(0)}
+  .lex-close{
+    position:absolute;top:1rem;right:1.2rem;background:none;border:none;
+    font-size:1.8rem;line-height:1;color:var(--muted);cursor:pointer;font-family:'Cormorant Garamond',serif;
+  }
+  .lex-close:hover{color:var(--crimson)}
+
+  .lex-strong{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem}
+  .lex-lemma{font-size:2.6rem;line-height:1.1;margin-bottom:.3rem}
+  .lex-lemma.heb{font-family:'Frank Ruhl Libre',serif;color:var(--hebrew);direction:rtl}
+  .lex-lemma.grk{font-family:'GFS Neohellenic',serif;color:var(--greek)}
+  .lex-translit{font-style:italic;font-size:1.15rem;color:var(--muted);margin-bottom:1.4rem}
+  .lex-pron{font-family:'IBM Plex Mono',monospace;font-size:.85rem;font-style:normal}
+
+  .lex-section{margin-bottom:1.4rem;padding-top:1.1rem;border-top:1px solid var(--rule)}
+  .lex-h{font-family:'IBM Plex Mono',monospace;font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem}
+  .lex-def{font-size:1.2rem;line-height:1.55}
+  .lex-deriv{font-size:1.05rem;line-height:1.5;color:var(--muted)}
+  .lex-heb-inline{font-family:'Frank Ruhl Libre',serif}
+
+  .lex-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+  .lex-chip{
+    font-size:1rem;background:var(--parchment);border:1px solid var(--rule);
+    padding:.2rem .6rem;border-radius:2px;color:var(--ink);
+  }
+  .lex-foot{margin-top:2rem;font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <div class="eyebrow">Original Language Scripture</div>
+      <h1>Inter<span class="g">·</span>linear</h1>
+      <p>The whole Bible, tongue by tongue.</p>
+    </div>
+    <div class="search"><input type="text" id="bookSearch" placeholder="Find a book…" aria-label="Search books"></div>
+    <div class="testament-label">Old Testament · Hebrew &amp; Aramaic</div>
+    <ul class="booklist" id="otList"></ul>
+    <div class="testament-label">New Testament · Greek</div>
+    <ul class="booklist" id="ntList"></ul>
+  </aside>
+
+  <main>
+    <div class="reading-head">
+      <h2 id="bookTitle">Interlinear</h2>
+      <div class="meta" id="bookMeta">Select a book to begin</div>
+    </div>
+    <div class="chapternav" id="chapterNav"></div>
+    <div class="toggles" id="toggles">
+      <button class="toggle" data-line="orig" aria-pressed="true">Original</button>
+      <button class="toggle" data-line="interlinear" aria-pressed="true">Word-by-word</button>
+      <button class="toggle" data-line="eng" aria-pressed="true">English (KJV)</button>
+    </div>
+    <div id="reader">
+      <div class="welcome">
+        <p>Read the Christian Bible in its <strong>source languages</strong> — the Hebrew and Aramaic of the Old Testament, the Koine Greek of the New — with word-by-word transliteration, glosses, and Strong's numbers beside the King James English.</p>
+        <p style="margin-top:1rem">Pick any book from the left. Passages written in <strong style="color:var(--aramaic)">Aramaic</strong> (parts of Daniel, Ezra, Jeremiah, and Genesis) are marked as you read. <strong>Click any word</strong> in the word-by-word view to see its full meaning, synonyms, and derivation.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Click any interlinear word for its full meaning, synonyms &amp; derivation. Sources (all public domain / CC-BY-SA): <strong>Westminster Leningrad Codex</strong> (Hebrew &amp; Aramaic OT) · <strong>SBLGNT / MorphGNT</strong> (Greek NT) · <strong>King James Version</strong> (English) · <strong>Strong's Hebrew &amp; Greek Dictionaries</strong> (transliteration, glosses &amp; lexicon). Data served per-book from <code>/data</code>.
+  </footer>
+</div>
+
+<div class="lex-scrim" id="lexScrim"></div>
+<aside class="lex-panel" id="lexPanel" aria-hidden="true" aria-label="Word meaning">
+  <button class="lex-close" id="lexClose" aria-label="Close">&times;</button>
+  <div class="lex-body" id="lexBody"></div>
+</aside>
+
+<script>
+const state = { orig:true, interlinear:true, eng:true, book:null, chapter:1, data:null, manifest:null };
+const reader = document.getElementById('reader');
+const chapterNav = document.getElementById('chapterNav');
+const bookTitle = document.getElementById('bookTitle');
+const bookMeta = document.getElementById('bookMeta');
+
+async function loadManifest(){
+  const res = await fetch('data/manifest.json');
+  state.manifest = await res.json();
+  renderBookList('otList', state.manifest.ot);
+  renderBookList('ntList', state.manifest.nt);
+}
+
+function renderBookList(elId, books){
+  const ul = document.getElementById(elId);
+  ul.innerHTML = '';
+  books.forEach(b=>{
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.dataset.slug = b.slug;
+    btn.dataset.name = b.name.toLowerCase();
+    btn.innerHTML = `<span>${b.name}</span>` + (b.hasAramaic?`<span class="aram-dot" title="Contains Aramaic"></span>`:'');
+    btn.addEventListener('click',()=>openBook(b.slug, b.name));
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+
+document.getElementById('bookSearch').addEventListener('input',e=>{
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.booklist button').forEach(btn=>{
+    btn.classList.toggle('hidden', q && !btn.dataset.name.includes(q));
+  });
+});
+
+async function openBook(slug, name){
+  state.book = slug; state.chapter = 1;
+  document.querySelectorAll('.booklist button').forEach(b=>b.setAttribute('aria-current', b.dataset.slug===slug ? 'true':'false'));
+  reader.innerHTML = '<div class="loading">Opening ' + name + '…</div>';
+  const res = await fetch('data/' + slug + '.json');
+  state.data = await res.json();
+  bookTitle.textContent = state.data.book;
+  const t = state.data.testament;
+  bookMeta.textContent = (t==='OT' ? 'Old Testament · Hebrew' : 'New Testament · Koine Greek')
+    + ' — ' + Object.keys(state.data.chapters).length + ' chapters';
+  renderChapterNav();
+  renderChapter();
+}
+
+function renderChapterNav(){
+  const chapters = Object.keys(state.data.chapters).map(Number).sort((a,b)=>a-b);
+  chapterNav.innerHTML = '';
+  chapters.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.textContent = c;
+    btn.setAttribute('aria-current', c===state.chapter ? 'true':'false');
+    btn.addEventListener('click',()=>{ state.chapter=c; renderChapterNav(); renderChapter(); window.scrollTo({top:0,behavior:'smooth'}); });
+    chapterNav.appendChild(btn);
+  });
+}
+
+function renderChapter(){
+  const ch = state.data.chapters[state.chapter];
+  const t = state.data.testament.toLowerCase();
+  const rtl = state.data.testament === 'OT';
+  let html = '';
+  const verseNums = Object.keys(ch).map(Number).sort((a,b)=>a-b);
+  verseNums.forEach(vn=>{
+    const v = ch[vn];
+    const aram = v.a;
+    html += `<div class="verse ${t} ${aram?'aramaic':''}" id="v${vn}">`;
+    html += `<span class="vnum">${vn}</span>`;
+    // original (concatenated words)
+    const origJoined = v.w.map(w=>w.o).join(' ');
+    html += `<div class="line orig ${state.orig?'':'hidden'}"><span class="line-label">Original</span><span class="orig-text">${origJoined}</span>${aram?'<span class="aramaic-badge">Aramaic</span>':''}</div>`;
+    // interlinear
+    let il = `<div class="interlinear-wrap ${state.interlinear?'':'hidden'}"><div class="il-caption">Word by word</div><div class="interlinear ${rtl?'rtl':''}">`;
+    v.w.forEach(w=>{
+      const clickable = w.s ? ` role="button" tabindex="0" data-strong="${w.s}"` : '';
+      il += `<div class="iword${w.s?' has-lex':''}"${clickable}><span class="w-orig">${w.o}</span>` +
+            (w.t?`<span class="w-tr">${w.t}</span>`:'') +
+            (w.g?`<span class="w-gl">${w.g}</span>`:'') +
+            (w.s?`<span class="w-strong">${w.s}</span>`:'') + `</div>`;
+    });
+    il += `</div></div>`;
+    html += il;
+    // english
+    html += `<div class="line eng ${state.eng?'':'hidden'}"><span class="line-label">KJV</span><span class="eng-text">${v.e||''}</span></div>`;
+    html += `</div>`;
+  });
+  reader.innerHTML = html;
+}
+
+document.querySelectorAll('.toggle').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const k = btn.dataset.line;
+    state[k] = !state[k];
+    btn.setAttribute('aria-pressed', state[k]);
+    if(state.data) renderChapter();
+  });
+});
+
+// ---- Lexicon: load once, open panel on word click ----
+let lexicon = null;
+async function ensureLexicon(){
+  if(lexicon) return lexicon;
+  const res = await fetch('data/lexicon.json');
+  lexicon = await res.json();
+  return lexicon;
+}
+
+const panel = document.getElementById('lexPanel');
+const panelBody = document.getElementById('lexBody');
+const scrim = document.getElementById('lexScrim');
+
+async function openLexicon(strong){
+  await ensureLexicon();
+  const e = lexicon[strong];
+  if(!e){ return; }
+  const langName = e.lang==='heb' ? 'Hebrew / Aramaic' : 'Greek';
+  const deriv = e.d ? e.d.replace(/\(([^)]*)\)/g,'<span class="lex-heb-inline">$1</span>') : '';
+  let syn = '';
+  if(e.kjv && e.kjv.length){
+    syn = '<div class="lex-section"><div class="lex-h">KJV renderings &amp; synonyms</div><div class="lex-chips">' +
+      e.kjv.map(w=>`<span class="lex-chip">${w}</span>`).join('') + '</div></div>';
+  }
+  panelBody.innerHTML =
+    `<div class="lex-strong">${strong} · ${langName}</div>` +
+    `<div class="lex-lemma ${e.lang}">${e.l||''}</div>` +
+    (e.x?`<div class="lex-translit">${e.x}${e.p?` · <span class="lex-pron">${e.p}</span>`:''}</div>`:'') +
+    (e.def?`<div class="lex-section"><div class="lex-h">Definition</div><p class="lex-def">${e.def}</p></div>`:'') +
+    syn +
+    (deriv?`<div class="lex-section"><div class="lex-h">Derivation</div><p class="lex-deriv">${deriv}</p></div>`:'') +
+    `<div class="lex-foot">Strong's Concordance · click another word to compare</div>`;
+  panel.classList.add('open');
+  scrim.classList.add('open');
+  panel.setAttribute('aria-hidden','false');
+}
+function closeLexicon(){
+  panel.classList.remove('open');
+  scrim.classList.remove('open');
+  panel.setAttribute('aria-hidden','true');
+}
+
+// event delegation for word clicks (works after every re-render)
+reader.addEventListener('click', e=>{
+  const w = e.target.closest('.iword.has-lex');
+  if(w){ openLexicon(w.dataset.strong); }
+});
+reader.addEventListener('keydown', e=>{
+  if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('has-lex')){
+    e.preventDefault(); openLexicon(e.target.dataset.strong);
+  }
+});
+scrim.addEventListener('click', closeLexicon);
+document.getElementById('lexClose').addEventListener('click', closeLexicon);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeLexicon(); });
+
+loadManifest();
+</script>
+</body>
+</html>
