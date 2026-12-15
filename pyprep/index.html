@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyPrep</title>
+<meta name="claude:search" content="A step-by-step Python course for data science coding tests. Each short lesson has a few bullet notes and a runnable example, then small problems you solve in an in-page code editor that runs real Python and checks your function against tests. Problems grow from basics to strings, lists, dictionaries, sorting, parsing, grids, commands, scanning and pandas. Works on phones and laptops, like a mini LeetCode or CodeSignal Arcade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e8ecff);--mute:light-dark(#4a5170,#9aa3c7);--pale:light-dark(#eef2ff,#141a33);--line:light-dark(#d3daf2,#26305a);--co:#1240e0;--co2:light-dark(#1240e0,#7d98ff);--ok:light-dark(#0a7a3d,#4ade80);--bad:light-dark(#c4261a,#ff8a7e);--code:light-dark(#f6f8ff,#0f1428)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{background:var(--pale);padding:1px 5px;border-radius:4px;font-size:.92em;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0}
+a{color:var(--co2)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
+button.pri{background:var(--co);border-color:var(--co);color:#fff}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--co);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:14px}
+header a{color:#fff;text-decoration:none}
+header h1{font-size:26px}
+header .sub{font-size:14px;opacity:.85}
+header .prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+header .track{width:120px;height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+header .fill{height:100%;background:#fff;width:0}
+#st{font-size:13px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.16)}
+</style>
+<header><div class="wrap">
+  <a href="#home"><h1>PyPrep</h1></a>
+  <span class="sub">Python for data science tests, one small step at a time</span>
+  <div class="prog"><span id="st">Python starts when you open a lesson</span><div class="track"><div class="fill" id="pf"></div></div><span id="pt">0 / 0</span></div>
+</div></header>
+
+<style>
+main{padding-block:28px 56px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;margin-bottom:34px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h2{font-size:clamp(32px,5vw,46px)}
+.hero p{color:var(--mute);max-width:60ch}
+.next{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:18px}
+.next b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px;margin:4px 0 12px}
+.path{display:grid;gap:10px}
+.unit{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.unit>.top{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--pale)}
+.unit>.top h3{font-size:20px;flex:1}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:90px}
+.bar i{display:block;height:100%;background:var(--co2)}
+.unit a.les{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:48px}
+.unit a.les:hover{background:var(--pale)}
+.unit a.les span:first-child{flex:1}
+.cnt{font-size:14px;color:var(--mute);white-space:nowrap}
+.done{color:var(--ok);font-weight:600}
+</style>
+<main class="wrap" id="app"></main>
+
+<style>
+.crumb{font-size:14px;color:var(--mute);margin-bottom:8px}
+.lesson h2{font-size:clamp(30px,4.5vw,42px);margin-bottom:18px}
+.note{background:var(--pale);border-left:4px solid var(--co);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px}
+.note ul{margin:0;padding-left:20px}.note li{margin:4px 0}
+.box{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:28px}
+.box .hd{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;background:var(--pale);font-size:14px;font-weight:600}
+.box .hd span{flex:1}
+.box pre{padding:12px 14px;background:var(--code);font-size:14px}
+.out{border-top:1px solid var(--line);white-space:pre-wrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{display:flex;align-items:center;gap:8px}
+.tabs button.on{border-color:var(--co2);box-shadow:inset 0 0 0 1px var(--co2)}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--mute)}
+.dot.y{background:var(--ok);border-color:var(--ok)}
+.prob h3{font-size:24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lvl{font:600 13px Inter,sans-serif;padding:2px 10px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.lvl.medium{color:#b45309;border-color:#f0c48a}.lvl.hard{color:var(--bad);border-color:var(--bad)}
+.prompt{margin:10px 0 12px;max-width:75ch}
+.exs{display:grid;gap:6px;margin-bottom:14px}
+.exs div{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:14px/1.5 "JetBrains Mono",monospace;overflow-x:auto;white-space:nowrap}
+.exs b{color:var(--co2)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.keys button{min-height:40px;min-width:44px;padding:0 10px;font:600 15px "JetBrains Mono",monospace}
+textarea{width:100%;min-height:240px;font-size:16px;line-height:1.5;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink);resize:vertical;tab-size:4;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.res{margin-top:8px}
+.sum{font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:8px}
+.sum.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.sum.no{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.t{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:14px}
+.t .k{font-weight:600}.t .k.ok{color:var(--ok)}.t .k.no{color:var(--bad)}
+.t pre{font-size:13px;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+details{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin-top:8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+details pre{background:var(--code);padding:10px;border-radius:6px;margin-bottom:12px;font-size:14px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:36px;flex-wrap:wrap}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-block:18px}
+</style>
+<footer><div class="wrap">Your code runs in your browser with Pyodide (real Python, downloaded once, about 10 MB). Progress is saved on this device only.</div></footer>
+
+<script type="text/plain" id="harness">import io
+import json
+import sys
+import time
+
+_LIMIT = None  # seconds; set when Python runs on the page itself (no worker to stop it)
+
+
+class _Stop(BaseException):
+    pass
+
+
+def _guard():
+    if not _LIMIT:
+        return
+    deadline = time.time() + _LIMIT
+
+    def tr(frame, event, arg):
+        if time.time() > deadline:
+            raise _Stop()
+        return tr
+    sys.settrace(tr)
+
+
+STOP_MSG = "Stopped after {} seconds: an endless loop, or too slow for a big input. Aim for one pass over the data."
+
+
+def _conv(a):
+    if isinstance(a, dict) and list(a) == ["__df__"]:
+        import pandas as pd
+        return pd.DataFrame(a["__df__"])
+    if isinstance(a, dict) and list(a) == ["__py__"]:
+        return eval(a["__py__"])
+    if isinstance(a, list):
+        return [_conv(x) for x in a]
+    if isinstance(a, dict):
+        return {k: _conv(v) for k, v in a.items()}
+    return a
+
+
+def _norm(x):
+    try:
+        import pandas as pd
+        if isinstance(x, pd.DataFrame):
+            return {str(c): [_norm(v) for v in x[c].tolist()] for c in x.columns}
+        if isinstance(x, pd.Series):
+            return [_norm(v) for v in x.tolist()]
+    except ImportError:
+        pass
+    if hasattr(x, "item") and not isinstance(x, (list, dict, str)):
+        try:
+            x = x.item()
+        except Exception:
+            pass
+    if isinstance(x, (list, tuple)):
+        return [_norm(v) for v in x]
+    if isinstance(x, dict):
+        return {str(k): _norm(v) for k, v in x.items()}
+    if isinstance(x, float) and x != x:
+        return None
+    return x
+
+
+def _same(g, e):
+    if isinstance(e, bool) or isinstance(g, bool):
+        return isinstance(g, bool) and isinstance(e, bool) and g == e
+    if isinstance(e, (int, float)) and isinstance(g, (int, float)):
+        return abs(g - e) < 1e-6
+    if isinstance(e, list):
+        return isinstance(g, list) and len(g) == len(e) and all(_same(a, b) for a, b in zip(g, e))
+    if isinstance(e, dict):
+        return isinstance(g, dict) and set(g) == set(e) and all(_same(g[k], e[k]) for k in e)
+    return g == e
+
+
+def run_tests(code, fn, tests_json):
+    tests = json.loads(tests_json)
+    buf, old = io.StringIO(), sys.stdout
+    sys.stdout = buf
+    out = {"error": None, "results": [], "stdout": ""}
+    try:
+        ns = {"__name__": "__main__"}
+        _guard()
+        exec(code, ns)
+        f = ns.get(fn)
+        if not callable(f):
+            out["error"] = f"Define a function named {fn}."
+        else:
+            for t in tests:
+                try:
+                    got = _norm(f(*[_conv(a) for a in t["args"]]))
+                    ok = _same(got, t["expected"])
+                except Exception as e:
+                    got, ok = f"{type(e).__name__}: {e}", False
+                out["results"].append({"ok": ok, "got": got})
+    except _Stop:
+        out["error"], out["results"] = STOP_MSG.format(_LIMIT), []
+    except Exception as e:
+        out["error"] = f"{type(e).__name__}: {e}"
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    out["stdout"] = buf.getvalue()[-3000:]
+    return json.dumps(out, default=str)
+
+
+def run_code(code):
+    buf, old = io.StringIO(), sys.stdout
+    sys.stdout = buf
+    err = None
+    try:
+        _guard()
+        exec(code, {"__name__": "__main__"})
+    except _Stop:
+        err = STOP_MSG.format(_LIMIT)
+    except Exception as e:
+        err = f"{type(e).__name__}: {e}"
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    return json.dumps({"stdout": buf.getvalue()[-3000:], "error": err})
+</script>
+<script>
+const COURSE=[{"id":"basics","title":"Python basics","lessons":[{"id":"math","title":"Variables and math","note":"- `=` stores a value in a name: `x = 5`\n- `+ - * /` work as usual; `/` always gives a decimal: `7 / 2` is `3.5`\n- `//` divides and rounds **down**: `7 // 2` is `3`\n- `%` gives the remainder: `7 % 2` is `1`, so `n % 2 == 0` means even\n- `**` is power: `2 ** 3` is `8`\n- A function **returns** its answer with `return`; `print` only shows it","example":"x = 17\nprint(x // 5, x % 5, x ** 2)\nprint(round(3.14159, 2))","problems":[{"id":"add","title":"Add two numbers","level":"easy","fn":"add","params":"a, b","prompt":"Return the sum of `a` and `b`.","solution":"def add(a, b):\n    return a + b","hint":"","df":false,"starter":"def add(a, b):\n    # your code here\n    pass\n","tests":[{"args":[1,2],"expected":3,"shown":true},{"args":[-4,4],"expected":0,"shown":true},{"args":[1000,-1000],"expected":0,"shown":false},{"args":[7,8],"expected":15,"shown":false}]},{"id":"isEven","title":"Is it even?","level":"easy","fn":"isEven","params":"n","prompt":"Return `True` if `n` is even, otherwise `False`.","solution":"def isEven(n):\n    return n % 2 == 0","hint":"Even numbers leave remainder 0 when divided by 2.","df":false,"starter":"def isEven(n):\n    # your code here\n    pass\n","tests":[{"args":[4],"expected":true,"shown":true},{"args":[7],"expected":false,"shown":true},{"args":[0],"expected":true,"shown":false},{"args":[-2],"expected":true,"shown":false},{"args":[-3],"expected":false,"shown":false},{"args":[1000001],"expected":false,"shown":false}]},{"id":"centuryFromYear","title":"Century from year","level":"easy","fn":"centuryFromYear","params":"year","prompt":"Years 1\u2013100 are century 1, 101\u2013200 are century 2, and so on. Return the century of `year`.","solution":"def centuryFromYear(year):\n    return (year + 99) // 100","hint":"Watch 1700 and 2000: `year // 100 + 1` gets them wrong. Try `(year + 99) // 100`.","df":false,"starter":"def centuryFromYear(year):\n    # your code here\n    pass\n","tests":[{"args":[1905],"expected":20,"shown":true},{"args":[1700],"expected":17,"shown":true},{"args":[1],"expected":1,"shown":false},{"args":[100],"expected":1,"shown":false},{"args":[101],"expected":2,"shown":false},{"args":[2000],"expected":20,"shown":false},{"args":[2001],"expected":21,"shown":false}]}]},{"id":"ifelse","title":"If, else and booleans","note":"- Comparisons give `True` or `False`: `== != < > <= >=`\n- Combine with `and`, `or`, `not`\n- `if` / `elif` / `else` picks one branch; the first true one wins\n- Put the strictest check first: `>= 90` before `>= 80`\n- You can `return` early to leave a function","example":"score = 84\nif score >= 90:\n    print('A')\nelif score >= 80:\n    print('B')\nelse:\n    print('other')","problems":[{"id":"grade","title":"Letter grade","level":"easy","fn":"grade","params":"score","prompt":"Return `\"A\"` for 90 and above, `\"B\"` for 80\u201389, `\"C\"` for 70\u201379, otherwise `\"F\"`.","solution":"def grade(score):\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    return \"F\"","hint":"","df":false,"starter":"def grade(score):\n    # your code here\n    pass\n","tests":[{"args":[95],"expected":"A","shown":true},{"args":[70],"expected":"C","shown":true},{"args":[90],"expected":"A","shown":false},{"args":[89],"expected":"B","shown":false},{"args":[80],"expected":"B","shown":false},{"args":[79],"expected":"C","shown":false},{"args":[69],"expected":"F","shown":false},{"args":[0],"expected":"F","shown":false},{"args":[100],"expected":"A","shown":false}]},{"id":"maxOfThree","title":"Largest of three","level":"easy","fn":"maxOfThree","params":"a, b, c","prompt":"Return the largest of three numbers, using `if` (try it without `max`).","solution":"def maxOfThree(a, b, c):\n    best = a\n    if b > best:\n        best = b\n    if c > best:\n        best = c\n    return best","hint":"","df":false,"starter":"def maxOfThree(a, b, c):\n    # your code here\n    pass\n","tests":[{"args":[1,5,3],"expected":5,"shown":true},{"args":[-1,-2,-3],"expected":-1,"shown":true},{"args":[7,7,2],"expected":7,"shown":false},{"args":[2,7,7],"expected":7,"shown":false},{"args":[3,3,3],"expected":3,"shown":false},{"args":[-5,0,-5],"expected":0,"shown":false}]},{"id":"isLeapYear","title":"Leap year","level":"medium","fn":"isLeapYear","params":"year","prompt":"A leap year is divisible by 4, except years divisible by 100, unless also divisible by 400. Return `True` or `False`.","solution":"def isLeapYear(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)","hint":"Check the rule in this order: divisible by 400? by 100? by 4?","df":false,"starter":"def isLeapYear(year):\n    # your code here\n    pass\n","tests":[{"args":[2024],"expected":true,"shown":true},{"args":[1900],"expected":false,"shown":true},{"args":[2000],"expected":true,"shown":true},{"args":[2023],"expected":false,"shown":false},{"args":[2100],"expected":false,"shown":false},{"args":[2400],"expected":true,"shown":false},{"args":[4],"expected":true,"shown":false},{"args":[1],"expected":false,"shown":false}]}]},{"id":"loops","title":"Loops and range","note":"- `for i in range(n)` runs with i = 0, 1, \u2026, n-1\n- `range(a, b)` goes from a up to **but not including** b\n- Keep a running value outside the loop: `total = 0`, then `total += x`\n- `while` repeats until its condition is false\n- Return **after** the loop, not inside it","example":"total = 0\nfor i in range(1, 6):\n    total += i\nprint(total)","problems":[{"id":"sumTo","title":"Sum from 1 to n","level":"easy","fn":"sumTo","params":"n","prompt":"Return 1 + 2 + \u2026 + n. For n = 0 return 0.","solution":"def sumTo(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total","hint":"","df":false,"starter":"def sumTo(n):\n    # your code here\n    pass\n","tests":[{"args":[5],"expected":15,"shown":true},{"args":[1],"expected":1,"shown":true},{"args":[0],"expected":0,"shown":false},{"args":[100],"expected":5050,"shown":false},{"args":[10],"expected":55,"shown":false}]},{"id":"factorial","title":"Factorial","level":"easy","fn":"factorial","params":"n","prompt":"Return n! = 1 \u00d7 2 \u00d7 \u2026 \u00d7 n. By definition 0! = 1.","solution":"def factorial(n):\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result","hint":"Start the product at 1, not 0.","df":false,"starter":"def factorial(n):\n    # your code here\n    pass\n","tests":[{"args":[5],"expected":120,"shown":true},{"args":[0],"expected":1,"shown":true},{"args":[1],"expected":1,"shown":false},{"args":[10],"expected":3628800,"shown":false},{"args":[3],"expected":6,"shown":false}]},{"id":"countDigits","title":"Count digits","level":"easy","fn":"countDigits","params":"n","prompt":"Return how many digits the non-negative integer `n` has.","solution":"def countDigits(n):\n    return len(str(n))","hint":"`str(n)` turns the number into text; then use `len`.","df":false,"starter":"def countDigits(n):\n    # your code here\n    pass\n","tests":[{"args":[1234],"expected":4,"shown":true},{"args":[0],"expected":1,"shown":true},{"args":[9],"expected":1,"shown":false},{"args":[10],"expected":2,"shown":false},{"args":[1000000],"expected":7,"shown":false}]}]}]},{"id":"strings","title":"Strings","lessons":[{"id":"slicing","title":"Indexing and slicing","note":"- `s[0]` is the first character, `s[-1]` the last\n- `s[a:b]` takes from a up to **not including** b; `s[:3]` is the first 3\n- `s[::-1]` is the string reversed\n- `len(s)` is its length; the middle index is `len(s) // 2`","example":"s = 'Toyota'\nprint(s[0], s[-1], s[1:4], s[::-1], len(s))","problems":[{"id":"firstAndLast","title":"First and last","level":"easy","fn":"firstAndLast","params":"s","prompt":"Return a string made of the first and last characters of `s` (length \u2265 1).","solution":"def firstAndLast(s):\n    return s[0] + s[-1]","hint":"","df":false,"starter":"def firstAndLast(s):\n    # your code here\n    pass\n","tests":[{"args":["python"],"expected":"pn","shown":true},{"args":["a"],"expected":"aa","shown":true},{"args":["ab"],"expected":"ab","shown":false},{"args":["hello"],"expected":"ho","shown":false}]},{"id":"checkPalindrome","title":"Palindrome","level":"easy","fn":"checkPalindrome","params":"s","prompt":"Return `True` if `s` reads the same backwards.","solution":"def checkPalindrome(s):\n    return s == s[::-1]","hint":"","df":false,"starter":"def checkPalindrome(s):\n    # your code here\n    pass\n","tests":[{"args":["aabaa"],"expected":true,"shown":true},{"args":["abac"],"expected":false,"shown":true},{"args":["a"],"expected":true,"shown":false},{"args":["abba"],"expected":true,"shown":false},{"args":["az"],"expected":false,"shown":false}]},{"id":"middleChar","title":"Middle character","level":"easy","fn":"middleChar","params":"s","prompt":"Return the middle character if the length is odd, or the middle two if it is even.","solution":"def middleChar(s):\n    m = len(s) // 2\n    return s[m] if len(s) % 2 else s[m - 1:m + 1]","hint":"Middle index m = len(s) // 2. Even length: s[m-1:m+1].","df":false,"starter":"def middleChar(s):\n    # your code here\n    pass\n","tests":[{"args":["abcde"],"expected":"c","shown":true},{"args":["abcd"],"expected":"bc","shown":true},{"args":["a"],"expected":"a","shown":false},{"args":["ab"],"expected":"ab","shown":false},{"args":["testing"],"expected":"t","shown":false}]}]},{"id":"methods","title":"String methods","note":"- `s.lower()`, `s.upper()`, `s.strip()` (removes spaces at both ends)\n- `s.split()` breaks on spaces into a list; `s.split(',')` on commas\n- `' '.join(words)` glues a list back into one string\n- `s.replace('a', 'b')`, `s.count('a')`, `'x' in s`\n- `c.isdigit()`, `c.isalpha()` test one character","example":"s = '  Hello World  '\nprint(s.strip().lower().split())\nprint('-'.join(['a', 'b', 'c']))","problems":[{"id":"countVowels","title":"Count vowels","level":"easy","fn":"countVowels","params":"s","prompt":"Count the vowels (a, e, i, o, u) in `s`, upper or lower case.","solution":"def countVowels(s):\n    return sum(1 for c in s.lower() if c in 'aeiou')","hint":"","df":false,"starter":"def countVowels(s):\n    # your code here\n    pass\n","tests":[{"args":["Hello World"],"expected":3,"shown":true},{"args":["xyz"],"expected":0,"shown":true},{"args":[""],"expected":0,"shown":false},{"args":["AEIOU aeiou"],"expected":10,"shown":false},{"args":["Python Programming"],"expected":4,"shown":false}]},{"id":"capitalizeWords","title":"Capitalize words","level":"easy","fn":"capitalizeWords","params":"s","prompt":"Make each word start with a capital and the rest lowercase. Words are split by spaces; join them with single spaces.","solution":"def capitalizeWords(s):\n    return ' '.join(w[0].upper() + w[1:].lower() for w in s.split())","hint":"","df":false,"starter":"def capitalizeWords(s):\n    # your code here\n    pass\n","tests":[{"args":["hello wORLD"],"expected":"Hello World","shown":true},{"args":["  data   science "],"expected":"Data Science","shown":true},{"args":["a"],"expected":"A","shown":false},{"args":["PYTHON is FUN"],"expected":"Python Is Fun","shown":false}]},{"id":"cleanPhone","title":"Digits only","level":"easy","fn":"cleanPhone","params":"s","prompt":"Return only the digits of `s`, in order.","solution":"def cleanPhone(s):\n    return ''.join(c for c in s if c.isdigit())","hint":"","df":false,"starter":"def cleanPhone(s):\n    # your code here\n    pass\n","tests":[{"args":["(214) 555-0100"],"expected":"2145550100","shown":true},{"args":["abc"],"expected":"","shown":true},{"args":["+1 972.555.0199"],"expected":"19725550199","shown":false},{"args":[""],"expected":"","shown":false}]}]},{"id":"build","title":"Building strings","note":"- Strings can't be changed in place; build a **list** of pieces, then `''.join(pieces)`\n- Walk a string with `for ch in s` or by index `for i in range(len(s))`\n- Turn a number into digits: `[int(d) for d in str(n)]`\n- For runs of the same character, use two positions: i at the start, j moving forward","example":"pieces = []\nfor w in 'one two three'.split():\n    pieces.append(w[::-1])\nprint(' '.join(pieces))","problems":[{"id":"reverseWords","title":"Reverse word order","level":"easy","fn":"reverseWords","params":"s","prompt":"Return the words of `s` in reverse order, joined by single spaces.","solution":"def reverseWords(s):\n    return ' '.join(s.split()[::-1])","hint":"","df":false,"starter":"def reverseWords(s):\n    # your code here\n    pass\n","tests":[{"args":["the sky is blue"],"expected":"blue is sky the","shown":true},{"args":["one"],"expected":"one","shown":true},{"args":["  a  b "],"expected":"b a","shown":false},{"args":[""],"expected":"","shown":false}]},{"id":"isLucky","title":"Lucky ticket","level":"medium","fn":"isLucky","params":"n","prompt":"`n` has an even number of digits. Return `True` if the first half of its digits adds up to the same as the second half.","solution":"def isLucky(n):\n    d = [int(c) for c in str(n)]\n    h = len(d) // 2\n    return sum(d[:h]) == sum(d[h:])","hint":"","df":false,"starter":"def isLucky(n):\n    # your code here\n    pass\n","tests":[{"args":[1230],"expected":true,"shown":true},{"args":[239017],"expected":false,"shown":true},{"args":[11],"expected":true,"shown":false},{"args":[10],"expected":false,"shown":false},{"args":[134008],"expected":true,"shown":false},{"args":[261534],"expected":false,"shown":false}]},{"id":"compressString","title":"Compress runs","level":"medium","fn":"compressString","params":"s","prompt":"Replace each run of the same character with the character and its count; a run of 1 has no number.","solution":"def compressString(s):\n    out, i = [], 0\n    while i < len(s):\n        j = i\n        while j < len(s) and s[j] == s[i]:\n            j += 1\n        out.append(s[i] + (str(j - i) if j - i > 1 else ''))\n        i = j\n    return ''.join(out)","hint":"i marks the start of a run; move j while s[j] == s[i]; the run length is j - i.","df":false,"starter":"def compressString(s):\n    # your code here\n    pass\n","tests":[{"args":["aaabbc"],"expected":"a3b2c","shown":true},{"args":[""],"expected":"","shown":true},{"args":["abc"],"expected":"abc","shown":false},{"args":["zzzzzzzzzzzz"],"expected":"z12","shown":false},{"args":["aabbaa"],"expected":"a2b2a2","shown":false}]}]}]},{"id":"lists","title":"Lists","lessons":[{"id":"listbasics","title":"List basics","note":"- `nums = [3, 1, 4]`; `nums.append(5)` adds to the end\n- `len(nums)`, `sum(nums)`, `max(nums)`, `min(nums)`\n- `sorted(nums)` returns a new sorted list; `sorted(nums, reverse=True)` for biggest first\n- `set(nums)` drops duplicates\n- Slices work like strings: `nums[1:]`, `nums[::-1]`","example":"nums = [5, 3, 8, 3]\nprint(sum(nums), max(nums), sorted(nums), sorted(set(nums)))","problems":[{"id":"sumEvens","title":"Sum of evens","level":"easy","fn":"sumEvens","params":"nums","prompt":"Return the sum of the even numbers in `nums`.","solution":"def sumEvens(nums):\n    return sum(x for x in nums if x % 2 == 0)","hint":"","df":false,"starter":"def sumEvens(nums):\n    # your code here\n    pass\n","tests":[{"args":[[1,2,3,4]],"expected":6,"shown":true},{"args":[[]],"expected":0,"shown":true},{"args":[[1,3,5]],"expected":0,"shown":false},{"args":[[-2,-4,7]],"expected":-6,"shown":false},{"args":[[0]],"expected":0,"shown":false}]},{"id":"secondLargest","title":"Second largest","level":"easy","fn":"secondLargest","params":"nums","prompt":"Return the second largest **distinct** value (there are always at least two distinct values).","solution":"def secondLargest(nums):\n    return sorted(set(nums))[-2]","hint":"Remove duplicates with set() before sorting.","df":false,"starter":"def secondLargest(nums):\n    # your code here\n    pass\n","tests":[{"args":[[3,9,5]],"expected":5,"shown":true},{"args":[[7,7,2]],"expected":2,"shown":true},{"args":[[1,2]],"expected":1,"shown":false},{"args":[[-1,-5,-1,-3]],"expected":-3,"shown":false},{"args":[[10,10,9,10]],"expected":9,"shown":false}]},{"id":"makeArrayConsecutive2","title":"Fill the gaps","level":"easy","fn":"makeArrayConsecutive2","params":"statues","prompt":"Distinct integers. How many numbers must be added so they form an unbroken run from min to max?","solution":"def makeArrayConsecutive2(statues):\n    return max(statues) - min(statues) + 1 - len(statues)","hint":"","df":false,"starter":"def makeArrayConsecutive2(statues):\n    # your code here\n    pass\n","tests":[{"args":[[6,2,3,8]],"expected":3,"shown":true},{"args":[[5,4,6]],"expected":0,"shown":true},{"args":[[0,3]],"expected":2,"shown":false},{"args":[[1]],"expected":0,"shown":false},{"args":[[6,3]],"expected":2,"shown":false}]}]},{"id":"listloops","title":"Looping over lists","note":"- `for x in nums` gives each value; `for i, x in enumerate(nums)` gives position and value\n- `zip(a, b)` walks two lists together; `zip(nums, nums[1:])` gives **neighbour pairs**\n- List comprehension: `[x * 2 for x in nums if x > 0]`\n- Slicing with a step: `nums[0::2]` even positions, `nums[1::2]` odd positions","example":"nums = [3, 6, -2]\nfor a, b in zip(nums, nums[1:]):\n    print(a, b, a * b)","problems":[{"id":"adjacentElementsProduct","title":"Best neighbour product","level":"easy","fn":"adjacentElementsProduct","params":"nums","prompt":"Return the largest product of two neighbouring elements (at least 2 elements).","solution":"def adjacentElementsProduct(nums):\n    return max(a * b for a, b in zip(nums, nums[1:]))","hint":"Don't start your best at 0: every product could be negative.","df":false,"starter":"def adjacentElementsProduct(nums):\n    # your code here\n    pass\n","tests":[{"args":[[3,6,-2,-5,7,3]],"expected":21,"shown":true},{"args":[[-1,-2]],"expected":2,"shown":true},{"args":[[-23,4,-3,8,-12]],"expected":-12,"shown":false},{"args":[[1,0,1,0,1000]],"expected":0,"shown":false}]},{"id":"alternatingSums","title":"Alternating sums","level":"easy","fn":"alternatingSums","params":"nums","prompt":"Return `[sum of even positions, sum of odd positions]`.","solution":"def alternatingSums(nums):\n    return [sum(nums[0::2]), sum(nums[1::2])]","hint":"","df":false,"starter":"def alternatingSums(nums):\n    # your code here\n    pass\n","tests":[{"args":[[50,60,60,45,70]],"expected":[180,105],"shown":true},{"args":[[80]],"expected":[80,0],"shown":true},{"args":[[100,50]],"expected":[100,50],"shown":false},{"args":[[]],"expected":[0,0],"shown":false}]},{"id":"runningTotal","title":"Running total","level":"easy","fn":"runningTotal","params":"nums","prompt":"Return a list where each element is the sum of all elements up to and including that position.","solution":"def runningTotal(nums):\n    out, t = [], 0\n    for x in nums:\n        t += x\n        out.append(t)\n    return out","hint":"","df":false,"starter":"def runningTotal(nums):\n    # your code here\n    pass\n","tests":[{"args":[[1,2,3,4]],"expected":[1,3,6,10],"shown":true},{"args":[[]],"expected":[],"shown":true},{"args":[[5]],"expected":[5],"shown":false},{"args":[[-1,1,-1]],"expected":[-1,0,-1],"shown":false}]}]},{"id":"arraytricks","title":"Array challenges","note":"- Carry state from the previous element: `prev = nums[0]`, then compare each new one\n- \"At most one\" problems: count the violations and stop at the second\n- To keep some items fixed, sort only the movable ones, then put them back in order\n- Big inputs (100,000 items) need **one pass**: no loop inside a loop","example":"nums = [1, 1, 3]\nprev = nums[0]\nfor x in nums[1:]:\n    print(prev, '->', x, 'ok' if x > prev else 'needs a fix')\n    prev = max(prev + 1, x)","problems":[{"id":"arrayChange","title":"Make it increasing","level":"medium","fn":"arrayChange","params":"nums","prompt":"One move adds 1 to an element. Return the fewest moves to make the list strictly increasing.","solution":"def arrayChange(nums):\n    moves, prev = 0, nums[0]\n    for x in nums[1:]:\n        if x <= prev:\n            moves += prev + 1 - x\n            prev += 1\n        else:\n            prev = x\n    return moves","hint":"","df":false,"starter":"def arrayChange(nums):\n    # your code here\n    pass\n","tests":[{"args":[[1,1,1]],"expected":3,"shown":true},{"args":[[2,1,10,1]],"expected":12,"shown":true},{"args":[[-1000,0,-2,0]],"expected":5,"shown":false},{"args":[[5]],"expected":0,"shown":false},{"args":[[2,3,3,5,5,5,4,12,12,10,15]],"expected":13,"shown":false}]},{"id":"sortByHeight","title":"Sort around trees","level":"medium","fn":"sortByHeight","params":"a","prompt":"`-1` is a tree that can't move. Sort the other values ascending, leaving every `-1` where it is.","solution":"def sortByHeight(a):\n    h = iter(sorted(x for x in a if x != -1))\n    return [x if x == -1 else next(h) for x in a]","hint":"","df":false,"starter":"def sortByHeight(a):\n    # your code here\n    pass\n","tests":[{"args":[[-1,150,190,170,-1,-1,160,180]],"expected":[-1,150,160,170,-1,-1,180,190],"shown":true},{"args":[[-1,-1]],"expected":[-1,-1],"shown":false},{"args":[[4,2,9,11,2,16]],"expected":[2,2,4,9,11,16],"shown":false},{"args":[[2,2,1,1]],"expected":[1,1,2,2],"shown":false}]},{"id":"almostIncreasingSequence","title":"Almost increasing","level":"hard","fn":"almostIncreasingSequence","params":"seq","prompt":"Return `True` if removing **at most one** element leaves a strictly increasing list.","solution":"def almostIncreasingSequence(seq):\n    bad = 0\n    for i in range(1, len(seq)):\n        if seq[i] <= seq[i - 1]:\n            bad += 1\n            if bad > 1:\n                return False\n            if i >= 2 and seq[i] <= seq[i - 2] and i + 1 < len(seq) and seq[i + 1] <= seq[i - 1]:\n                return False\n    return True","hint":"At a drop at i you can remove i-1 or i. It fails only if both are impossible: seq[i] <= seq[i-2] AND seq[i+1] <= seq[i-1].","df":false,"starter":"def almostIncreasingSequence(seq):\n    # your code here\n    pass\n","tests":[{"args":[[1,3,2,1]],"expected":false,"shown":true},{"args":[[1,3,2]],"expected":true,"shown":true},{"args":[[1,2,1,2]],"expected":false,"shown":false},{"args":[[10,1,2,3,4,5]],"expected":true,"shown":false},{"args":[[1,1]],"expected":true,"shown":false},{"args":[[40,50,60,10,20,30]],"expected":false,"shown":false},{"args":[[1,2,5,3,5]],"expected":true,"shown":false},{"args":[[1,2,3,4,3,6]],"expected":true,"shown":false},{"args":[[3,5,67,98,3]],"expected":true,"shown":false},{"args":[[1,1,2,3,4,4]],"expected":false,"shown":false},{"args":[{"__py__":"list(range(100000))"}],"expected":true,"shown":false}]}]}]},{"id":"dicts","title":"Dictionaries and counting","lessons":[{"id":"dictbasics","title":"Dictionary basics","note":"- A dict maps keys to values: `ages = {'ann': 31}`\n- Read with `d[k]`, or safely with `d.get(k, 0)` (0 if missing)\n- Add or change: `d[k] = v`; check with `k in d`\n- Loop with `for k, v in d.items()`\n- Counting pattern: `d[k] = d.get(k, 0) + 1`","example":"d = {}\nfor ch in 'banana':\n    d[ch] = d.get(ch, 0) + 1\nprint(d)","problems":[{"id":"countChars","title":"Count characters","level":"easy","fn":"countChars","params":"s","prompt":"Return a dict mapping each character to how many times it appears.","solution":"def countChars(s):\n    d = {}\n    for ch in s:\n        d[ch] = d.get(ch, 0) + 1\n    return d","hint":"","df":false,"starter":"def countChars(s):\n    # your code here\n    pass\n","tests":[{"args":["banana"],"expected":{"b":1,"a":3,"n":2},"shown":true},{"args":[""],"expected":{},"shown":true},{"args":["aaa"],"expected":{"a":3},"shown":false},{"args":["abc"],"expected":{"a":1,"b":1,"c":1},"shown":false}]},{"id":"wordLengths","title":"Word lengths","level":"easy","fn":"wordLengths","params":"words","prompt":"Return a dict mapping each word to its length.","solution":"def wordLengths(words):\n    return {w: len(w) for w in words}","hint":"","df":false,"starter":"def wordLengths(words):\n    # your code here\n    pass\n","tests":[{"args":[["hi","there"]],"expected":{"hi":2,"there":5},"shown":true},{"args":[[]],"expected":{},"shown":false},{"args":[["a","bb","a"]],"expected":{"a":1,"bb":2},"shown":false}]},{"id":"invertDict","title":"Flip a dictionary","level":"easy","fn":"invertDict","params":"d","prompt":"Values are all different. Return a new dict with keys and values swapped.","solution":"def invertDict(d):\n    return {v: k for k, v in d.items()}","hint":"","df":false,"starter":"def invertDict(d):\n    # your code here\n    pass\n","tests":[{"args":[{"a":"x","b":"y"}],"expected":{"x":"a","y":"b"},"shown":true},{"args":[{}],"expected":{},"shown":false},{"args":[{"car":"auto"}],"expected":{"auto":"car"},"shown":false}]}]},{"id":"counter","title":"Counter and defaultdict","note":"- `from collections import Counter, defaultdict`\n- `Counter('banana')` counts for you; `.most_common(2)` gives the top 2\n- `Counter(a) & Counter(b)` keeps the **smaller** count of each item\n- `defaultdict(list)`: a missing key starts as `[]`, so `g[k].append(x)` just works\n- Ties: decide them yourself with `sorted(..., key=...)`","example":"from collections import Counter, defaultdict\nprint(Counter('mississippi').most_common(2))\ng = defaultdict(list)\nfor w in ['apple', 'avocado', 'beet']:\n    g[w[0]].append(w)\nprint(dict(g))","problems":[{"id":"mostCommonChar","title":"Most common character","level":"easy","fn":"mostCommonChar","params":"s","prompt":"Return the character that appears most often; on a tie, the alphabetically first. `s` is not empty.","solution":"def mostCommonChar(s):\n    from collections import Counter\n    c = Counter(s)\n    return min(c, key=lambda ch: (-c[ch], ch))","hint":"Sort or pick with the key (-count, char).","df":false,"starter":"def mostCommonChar(s):\n    # your code here\n    pass\n","tests":[{"args":["banana"],"expected":"a","shown":true},{"args":["abab"],"expected":"a","shown":true},{"args":["z"],"expected":"z","shown":false},{"args":["zzyy"],"expected":"y","shown":false},{"args":["mississippi"],"expected":"i","shown":false}]},{"id":"commonCharacterCount","title":"Shared characters","level":"easy","fn":"commonCharacterCount","params":"s1, s2","prompt":"Count the characters the two strings share, counting repeats.","solution":"def commonCharacterCount(s1, s2):\n    from collections import Counter\n    return sum((Counter(s1) & Counter(s2)).values())","hint":"","df":false,"starter":"def commonCharacterCount(s1, s2):\n    # your code here\n    pass\n","tests":[{"args":["aabcc","adcaa"],"expected":3,"shown":true},{"args":["a","b"],"expected":0,"shown":true},{"args":["zzzz","zzzzzzz"],"expected":4,"shown":false},{"args":["abca","xyzbac"],"expected":3,"shown":false}]},{"id":"groupByFirstLetter","title":"Group by first letter","level":"easy","fn":"groupByFirstLetter","params":"words","prompt":"Return a dict mapping each lowercase first letter to the alphabetically sorted list of words starting with it.","solution":"def groupByFirstLetter(words):\n    from collections import defaultdict\n    g = defaultdict(list)\n    for w in words:\n        g[w[0].lower()].append(w)\n    return {k: sorted(v) for k, v in g.items()}","hint":"","df":false,"starter":"def groupByFirstLetter(words):\n    # your code here\n    pass\n","tests":[{"args":[["beet","apple","Avocado","bean"]],"expected":{"b":["bean","beet"],"a":["Avocado","apple"]},"shown":true},{"args":[[]],"expected":{},"shown":false},{"args":[["x"]],"expected":{"x":["x"]},"shown":false}]}]},{"id":"totals","title":"Totals and averages per key","note":"- Sum per key: `totals[k] = totals.get(k, 0) + amount`\n- Average per key: keep a **sum** dict and a **count** dict, divide at the end\n- Round only at the end: `round(total / count, 2)`\n- A palindrome can be rearranged if at most one letter has an **odd** count","example":"rows = [['ann', 10], ['bo', 5], ['ann', 4]]\ns, n = {}, {}\nfor name, x in rows:\n    s[name] = s.get(name, 0) + x\n    n[name] = n.get(name, 0) + 1\nprint({k: s[k] / n[k] for k in s})","problems":[{"id":"totalByCustomer","title":"Total per customer","level":"easy","fn":"totalByCustomer","params":"orders","prompt":"`orders` is a list of `[customer, amount]`. Return a dict of customer \u2192 total amount.","solution":"def totalByCustomer(orders):\n    t = {}\n    for c, a in orders:\n        t[c] = t.get(c, 0) + a\n    return t","hint":"","df":false,"starter":"def totalByCustomer(orders):\n    # your code here\n    pass\n","tests":[{"args":[[["ann",10],["bo",5],["ann",4]]],"expected":{"ann":14,"bo":5},"shown":true},{"args":[[]],"expected":{},"shown":false},{"args":[[["x",1.5],["x",2.5]]],"expected":{"x":4.0},"shown":false}]},{"id":"averageScores","title":"Average per student","level":"medium","fn":"averageScores","params":"records","prompt":"`records` is a list of `[name, score]`. Return a dict of name \u2192 average score rounded to 2 decimals.","solution":"def averageScores(records):\n    s, n = {}, {}\n    for name, x in records:\n        s[name] = s.get(name, 0) + x\n        n[name] = n.get(name, 0) + 1\n    return {k: round(s[k] / n[k], 2) for k in s}","hint":"","df":false,"starter":"def averageScores(records):\n    # your code here\n    pass\n","tests":[{"args":[[["ann",90],["bo",70],["ann",81]]],"expected":{"ann":85.5,"bo":70.0},"shown":true},{"args":[[]],"expected":{},"shown":false},{"args":[[["z",1],["z",1],["z",2]]],"expected":{"z":1.33},"shown":false}]},{"id":"palindromeRearranging","title":"Palindrome rearranging","level":"medium","fn":"palindromeRearranging","params":"s","prompt":"Return `True` if the letters of `s` can be rearranged into a palindrome.","solution":"def palindromeRearranging(s):\n    from collections import Counter\n    return sum(v % 2 for v in Counter(s).values()) <= 1","hint":"","df":false,"starter":"def palindromeRearranging(s):\n    # your code here\n    pass\n","tests":[{"args":["aabb"],"expected":true,"shown":true},{"args":["abca"],"expected":false,"shown":true},{"args":["z"],"expected":true,"shown":false},{"args":["zaa"],"expected":true,"shown":false},{"args":["abcad"],"expected":false,"shown":false},{"args":["abbcabb"],"expected":true,"shown":false}]}]}]},{"id":"sorting","title":"Sorting","lessons":[{"id":"sortkey","title":"sorted() and key","note":"- `sorted(x)` returns a new sorted list; `x.sort()` sorts in place\n- `reverse=True` sorts biggest first\n- `key=len` sorts by length; `key=lambda w: w.lower()` by a custom value\n- Python's sort is **stable**: ties keep their original order","example":"words = ['pear', 'fig', 'apple', 'kiwi']\nprint(sorted(words))\nprint(sorted(words, key=len))\nprint(sorted(words, key=len, reverse=True))","problems":[{"id":"sortScoresDesc","title":"Highest first","level":"easy","fn":"sortScoresDesc","params":"scores","prompt":"Return the scores sorted from highest to lowest.","solution":"def sortScoresDesc(scores):\n    return sorted(scores, reverse=True)","hint":"","df":false,"starter":"def sortScoresDesc(scores):\n    # your code here\n    pass\n","tests":[{"args":[[3,9,1]],"expected":[9,3,1],"shown":true},{"args":[[]],"expected":[],"shown":false},{"args":[[2,2,1]],"expected":[2,2,1],"shown":false}]},{"id":"sortByLength","title":"Shortest first","level":"easy","fn":"sortByLength","params":"words","prompt":"Sort words by length, shortest first; equal lengths in alphabetical order.","solution":"def sortByLength(words):\n    return sorted(words, key=lambda w: (len(w), w))","hint":"","df":false,"starter":"def sortByLength(words):\n    # your code here\n    pass\n","tests":[{"args":[["pear","fig","apple","kiwi"]],"expected":["fig","kiwi","pear","apple"],"shown":true},{"args":[[]],"expected":[],"shown":false},{"args":[["bb","a","ab","b"]],"expected":["a","b","ab","bb"],"shown":false}]},{"id":"allLongestStrings","title":"All longest strings","level":"easy","fn":"allLongestStrings","params":"words","prompt":"Return every string with the longest length, in their original order.","solution":"def allLongestStrings(words):\n    m = max(len(w) for w in words)\n    return [w for w in words if len(w) == m]","hint":"","df":false,"starter":"def allLongestStrings(words):\n    # your code here\n    pass\n","tests":[{"args":[["aba","aa","ad","vcd","aba"]],"expected":["aba","vcd","aba"],"shown":true},{"args":[["aa"]],"expected":["aa"],"shown":false},{"args":[["abc","eeee","abcd","dcd"]],"expected":["eeee","abcd"],"shown":false}]}]},{"id":"ties","title":"Tuple keys and ties","note":"- A tuple key sorts by the first item, then breaks ties with the next: `key=lambda r: (r[1], r[0])`\n- A **minus sign** flips a number to descending: `(-score, name)` means score high\u2192low, then name A\u2192Z\n- You can't put a minus on text; sort text in the order you want, or sort twice (stable)\n- Slice the top k after sorting: `rows[:k]`","example":"players = [['bo', 90], ['al', 95], ['cy', 90]]\nprint(sorted(players, key=lambda p: (-p[1], p[0])))","problems":[{"id":"rankPlayers","title":"Leaderboard","level":"easy","fn":"rankPlayers","params":"players","prompt":"`players` is a list of `[name, score]`. Return the names ordered by score descending, then name ascending.","solution":"def rankPlayers(players):\n    return [n for n, s in sorted(players, key=lambda p: (-p[1], p[0]))]","hint":"","df":false,"starter":"def rankPlayers(players):\n    # your code here\n    pass\n","tests":[{"args":[[["bo",90],["al",95],["cy",90]]],"expected":["al","bo","cy"],"shown":true},{"args":[[]],"expected":[],"shown":false},{"args":[[["z",1],["a",1]]],"expected":["a","z"],"shown":false}]},{"id":"topWords","title":"Top k words","level":"medium","fn":"topWords","params":"words, k","prompt":"Return the k most frequent words as a list, ties in alphabetical order.","solution":"def topWords(words, k):\n    from collections import Counter\n    c = Counter(words)\n    return sorted(c, key=lambda w: (-c[w], w))[:k]","hint":"","df":false,"starter":"def topWords(words, k):\n    # your code here\n    pass\n","tests":[{"args":[["b","a","c","b","a"],2],"expected":["a","b"],"shown":true},{"args":[[],3],"expected":[],"shown":false},{"args":[["x"],5],"expected":["x"],"shown":false},{"args":[["d","c","b","a","c"],3],"expected":["c","a","b"],"shown":false}]},{"id":"sortRecords","title":"Sort employees","level":"medium","fn":"sortRecords","params":"records","prompt":"`records` is a list of `[name, dept, salary]`. Return the names ordered by dept A\u2192Z, then salary high\u2192low, then name A\u2192Z.","solution":"def sortRecords(records):\n    return [r[0] for r in sorted(records, key=lambda r: (r[1], -r[2], r[0]))]","hint":"","df":false,"starter":"def sortRecords(records):\n    # your code here\n    pass\n","tests":[{"args":[[["ann","ops",50],["bo","it",70],["cy","ops",60],["di","it",70]]],"expected":["bo","di","cy","ann"],"shown":true},{"args":[[]],"expected":[],"shown":false},{"args":[[["x","a",1]]],"expected":["x"],"shown":false}]}]}]},{"id":"parsing","title":"Parsing and validating","lessons":[{"id":"tryexcept","title":"split and try/except","note":"- `line.split(',')` gives a list of fields; check `len(parts)` before using them\n- `p.strip()` each field to drop stray spaces\n- `float(x)` raises `ValueError` on bad text, so wrap it: `try: ... except ValueError: continue`\n- `continue` skips to the next line of the loop","example":"for raw in ['3.5', 'abc', ' 2 ']:\n    try:\n        print(float(raw))\n    except ValueError:\n        print('skip', repr(raw))","problems":[{"id":"sumValidNumbers","title":"Sum the valid numbers","level":"easy","fn":"sumValidNumbers","params":"items","prompt":"`items` are strings. Add up the ones that are valid numbers (spaces allowed) and return the total rounded to 2.","solution":"def sumValidNumbers(items):\n    total = 0.0\n    for x in items:\n        try:\n            total += float(x)\n        except ValueError:\n            pass\n    return round(total, 2)","hint":"","df":false,"starter":"def sumValidNumbers(items):\n    # your code here\n    pass\n","tests":[{"args":[["1.5","abc"," 2 ","-1"]],"expected":2.5,"shown":true},{"args":[[]],"expected":0.0,"shown":true},{"args":[["x","y"]],"expected":0.0,"shown":false},{"args":[["0.1","0.2"]],"expected":0.3,"shown":false}]},{"id":"parseScores","title":"Parse name:score lines","level":"medium","fn":"parseScores","params":"lines","prompt":"Each line should be `name:score` with a whole-number score. Skip lines without exactly one `:` or with a bad score. Strip spaces. Return a dict name \u2192 score (a later line overwrites an earlier one).","solution":"def parseScores(lines):\n    out = {}\n    for line in lines:\n        parts = line.split(':')\n        if len(parts) != 2:\n            continue\n        name, raw = parts[0].strip(), parts[1].strip()\n        try:\n            out[name] = int(raw)\n        except ValueError:\n            continue\n    return out","hint":"","df":false,"starter":"def parseScores(lines):\n    # your code here\n    pass\n","tests":[{"args":[["ann: 90","bo:x","cy:70","bad"]],"expected":{"ann":90,"cy":70},"shown":true},{"args":[[]],"expected":{},"shown":false},{"args":[["a:1:2","a:5","a:6"]],"expected":{"a":6},"shown":false}]},{"id":"isIPv4Address","title":"Valid IPv4","level":"medium","fn":"isIPv4Address","params":"s","prompt":"Valid if there are exactly 4 parts split by dots, each only digits, 0\u2013255, and no leading zero (except `0` itself).","solution":"def isIPv4Address(s):\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for p in parts:\n        if not p.isdigit() or (len(p) > 1 and p[0] == '0') or int(p) > 255:\n            return False\n    return True","hint":"An empty part (from '..' or a leading dot) fails isdigit().","df":false,"starter":"def isIPv4Address(s):\n    # your code here\n    pass\n","tests":[{"args":["172.16.254.1"],"expected":true,"shown":true},{"args":["01.233.161.131"],"expected":false,"shown":true},{"args":["172.316.254.1"],"expected":false,"shown":false},{"args":[".254.255.0"],"expected":false,"shown":false},{"args":["1.1.1.1a"],"expected":false,"shown":false},{"args":["0.254.255.0"],"expected":true,"shown":false},{"args":["1.23.256.255."],"expected":false,"shown":false},{"args":["255.255.255.255"],"expected":true,"shown":false},{"args":["1.2.3"],"expected":false,"shown":false}]}]},{"id":"patterna","title":"Parse, count, sort, slice","note":"- **Pattern A**: parse \u2192 validate \u2192 normalize \u2192 accumulate in a dict \u2192 filter \u2192 sort \u2192 slice\n- Normalize keys before counting: `.strip().lower()`\n- Round **before** sorting so 0.30000000000000004 and 0.3 tie correctly\n- Return exactly the shape asked: often a list of `[key, value]` pairs","example":"logs = ['ERROR db', 'INFO web', 'ERROR db', 'ERROR web']\ncount = {}\nfor line in logs:\n    level, svc = line.split()\n    if level == 'ERROR':\n        count[svc] = count.get(svc, 0) + 1\nprint(sorted(count.items(), key=lambda x: (-x[1], x[0])))","problems":[{"id":"errorsByService","title":"Errors per service","level":"medium","fn":"errorsByService","params":"logs","prompt":"Each log line is `LEVEL service message...`. Count lines whose level is `ERROR` per service. Return `[[service, count], ...]` sorted by count high\u2192low, then service A\u2192Z. Skip lines with fewer than 2 words.","solution":"def errorsByService(logs):\n    c = {}\n    for line in logs:\n        parts = line.split()\n        if len(parts) < 2 or parts[0] != 'ERROR':\n            continue\n        c[parts[1]] = c.get(parts[1], 0) + 1\n    return [[s, n] for s, n in sorted(c.items(), key=lambda x: (-x[1], x[0]))]","hint":"","df":false,"starter":"def errorsByService(logs):\n    # your code here\n    pass\n","tests":[{"args":[["ERROR db timeout","INFO web ok","ERROR db down","ERROR web 500"]],"expected":[["db",2],["web",1]],"shown":true},{"args":[[]],"expected":[],"shown":false},{"args":[["ERROR","WARN db slow"]],"expected":[],"shown":false},{"args":[["ERROR b x","ERROR a y"]],"expected":[["a",1],["b",1]],"shown":false}]},{"id":"averageRatings","title":"Average ratings","level":"hard","fn":"averageRatings","params":"reviews, min_reviews","prompt":"Lines are `product,rating`. Skip lines without exactly 2 fields, an empty product, or a rating that isn't a whole number 1\u20135. Products are case-insensitive (report lowercase, stripped). Return `[[product, average rounded to 2], ...]` for products with at least `min_reviews` valid ratings, sorted by average high\u2192low, then product A\u2192Z.","solution":"def averageRatings(reviews, min_reviews):\n    s, n = {}, {}\n    for line in reviews:\n        parts = [p.strip() for p in line.split(',')]\n        if len(parts) != 2 or parts[0] == '' or not parts[1].isdigit():\n            continue\n        r = int(parts[1])\n        if not 1 <= r <= 5:\n            continue\n        k = parts[0].lower()\n        s[k] = s.get(k, 0) + r\n        n[k] = n.get(k, 0) + 1\n    rows = [[k, round(s[k] / n[k], 2)] for k in s if n[k] >= min_reviews]\n    return sorted(rows, key=lambda x: (-x[1], x[0]))","hint":"","df":false,"starter":"def averageRatings(reviews, min_reviews):\n    # your code here\n    pass\n","tests":[{"args":[["Camry,5","camry ,4","RAV4,3","rav4,5","Prius,2","bad line"],2],"expected":[["camry",4.5],["rav4",4.0]],"shown":true},{"args":[[],1],"expected":[],"shown":false},{"args":[["a,0","a,6",",3","a,1,2"],1],"expected":[],"shown":false},{"args":[["x,3","y,3","x,4","y,4"],2],"expected":[["x",3.5],["y",3.5]],"shown":false}]}]}]},{"id":"grids","title":"Grids","lessons":[{"id":"nested","title":"Nested lists","note":"- A grid is a list of rows: `grid[r][c]` is row r, column c\n- Rows: `len(grid)`; columns: `len(grid[0])`\n- Loop rows then columns: `for r in range(rows): for c in range(cols):`\n- `zip(*grid)` turns rows into columns (transpose)","example":"grid = [[1, 2, 3], [4, 5, 6]]\nprint(grid[1][2])\nprint([sum(row) for row in grid])\nprint([list(col) for col in zip(*grid)])","problems":[{"id":"rowSums","title":"Row sums","level":"easy","fn":"rowSums","params":"grid","prompt":"Return a list with the sum of each row.","solution":"def rowSums(grid):\n    return [sum(r) for r in grid]","hint":"","df":false,"starter":"def rowSums(grid):\n    # your code here\n    pass\n","tests":[{"args":[[[1,2],[3,4]]],"expected":[3,7],"shown":true},{"args":[[[5]]],"expected":[5],"shown":false},{"args":[[[0,0,0],[1,1,1]]],"expected":[0,3],"shown":false}]},{"id":"columnSums","title":"Column sums","level":"easy","fn":"columnSums","params":"grid","prompt":"Return a list with the sum of each column.","solution":"def columnSums(grid):\n    return [sum(c) for c in zip(*grid)]","hint":"","df":false,"starter":"def columnSums(grid):\n    # your code here\n    pass\n","tests":[{"args":[[[1,2],[3,4]]],"expected":[4,6],"shown":true},{"args":[[[5]]],"expected":[5],"shown":false},{"args":[[[1,2,3],[4,5,6]]],"expected":[5,7,9],"shown":false}]},{"id":"rotateImage","title":"Rotate 90\u00b0","level":"medium","fn":"rotateImage","params":"grid","prompt":"Rotate a square grid 90\u00b0 clockwise.","solution":"def rotateImage(grid):\n    return [list(r) for r in zip(*grid[::-1])]","hint":"Reverse the rows, then transpose.","df":false,"starter":"def rotateImage(grid):\n    # your code here\n    pass\n","tests":[{"args":[[[1,2,3],[4,5,6],[7,8,9]]],"expected":[[7,4,1],[8,5,2],[9,6,3]],"shown":true},{"args":[[[1]]],"expected":[[1]],"shown":false},{"args":[[[10,9],[8,7]]],"expected":[[8,10],[7,9]],"shown":false}]}]},{"id":"gridpatterns","title":"Grid challenges","note":"- Pick the loop order the rule needs: \"below\" rules walk **down each column**\n- `break` stops the inner loop early\n- Neighbours: try `dr, dc` in -1, 0, 1, skip (0, 0), and stay inside `0 <= r < rows`\n- Build an output grid first: `[[0] * cols for _ in range(rows)]`","example":"rows, cols = 2, 3\nout = [[0] * cols for _ in range(rows)]\nout[1][2] = 9\nprint(out)","problems":[{"id":"addBorder","title":"Add a frame","level":"easy","fn":"addBorder","params":"picture","prompt":"Surround a list of equal-length strings with a frame of `*`.","solution":"def addBorder(picture):\n    w = len(picture[0]) + 2\n    return ['*' * w] + ['*' + r + '*' for r in picture] + ['*' * w]","hint":"","df":false,"starter":"def addBorder(picture):\n    # your code here\n    pass\n","tests":[{"args":[["abc","ded"]],"expected":["*****","*abc*","*ded*","*****"],"shown":true},{"args":[["a"]],"expected":["***","*a*","***"],"shown":false}]},{"id":"matrixElementsSum","title":"Haunted rooms","level":"medium","fn":"matrixElementsSum","params":"matrix","prompt":"Add up every value that does not sit below a 0 in its column (a 0 hides everything under it).","solution":"def matrixElementsSum(matrix):\n    total = 0\n    for c in range(len(matrix[0])):\n        for r in range(len(matrix)):\n            if matrix[r][c] == 0:\n                break\n            total += matrix[r][c]\n    return total","hint":"","df":false,"starter":"def matrixElementsSum(matrix):\n    # your code here\n    pass\n","tests":[{"args":[[[0,1,1,2],[0,5,0,0],[2,0,3,3]]],"expected":9,"shown":true},{"args":[[[1,1,1,0],[0,5,0,1],[2,1,3,10]]],"expected":9,"shown":false},{"args":[[[4]]],"expected":4,"shown":false},{"args":[[[1,1,1],[2,2,2],[3,3,3]]],"expected":18,"shown":false}]},{"id":"minesweeper","title":"Minesweeper counts","level":"medium","fn":"minesweeper","params":"matrix","prompt":"`True` marks a mine. Return a grid where each cell counts the mines among its up to 8 neighbours.","solution":"def minesweeper(matrix):\n    R, C = len(matrix), len(matrix[0])\n    out = [[0] * C for _ in range(R)]\n    for r in range(R):\n        for c in range(C):\n            for dr in (-1, 0, 1):\n                for dc in (-1, 0, 1):\n                    if (dr or dc) and 0 <= r + dr < R and 0 <= c + dc < C:\n                        out[r][c] += matrix[r + dr][c + dc]\n    return out","hint":"","df":false,"starter":"def minesweeper(matrix):\n    # your code here\n    pass\n","tests":[{"args":[[[true,false,false],[false,true,false],[false,false,false]]],"expected":[[1,2,1],[2,1,1],[1,1,1]],"shown":true},{"args":[[[true]]],"expected":[[0]],"shown":false},{"args":[[[false,false],[false,false]]],"expected":[[0,0],[0,0]],"shown":false},{"args":[[[true,true,true],[true,true,true],[true,true,true]]],"expected":[[3,5,3],[5,8,5],[3,5,3]],"shown":false}]}]}]},{"id":"state","title":"Commands and state","lessons":[{"id":"commands","title":"Process commands","note":"- **Pattern B**: keep state in a dict, loop over commands, return one result per command\n- Unpack each command: `op, *args = q`\n- Check every failure case **before** changing anything\n- Return exactly the strings the problem gives for success and failure","example":"stock = {}\nfor q in [['ADD', 'nut', '3'], ['ADD', 'nut', '2'], ['COUNT', 'nut']]:\n    op, *args = q\n    if op == 'ADD':\n        stock[args[0]] = stock.get(args[0], 0) + int(args[1])\n    print(op, stock)","problems":[{"id":"counterCommands","title":"Counters","level":"easy","fn":"counterCommands","params":"queries","prompt":"Commands: `[\"INC\", name]` adds 1, `[\"DEC\", name]` subtracts 1, `[\"GET\", name]` reads (0 if never touched). Return the list of values read by GET.","solution":"def counterCommands(queries):\n    c, out = {}, []\n    for q in queries:\n        op, name = q\n        if op == 'INC':\n            c[name] = c.get(name, 0) + 1\n        elif op == 'DEC':\n            c[name] = c.get(name, 0) - 1\n        else:\n            out.append(c.get(name, 0))\n    return out","hint":"","df":false,"starter":"def counterCommands(queries):\n    # your code here\n    pass\n","tests":[{"args":[[["INC","a"],["INC","a"],["GET","a"],["DEC","b"],["GET","b"],["GET","c"]]],"expected":[2,-1,0],"shown":true},{"args":[[]],"expected":[],"shown":false}]},{"id":"bankSystem","title":"Bank system","level":"hard","fn":"bankSystem","params":"queries","prompt":"One string per command. `[\"CREATE\", id]` \u2192 `\"true\"` or `\"false\"` if it exists. `[\"DEPOSIT\", id, amt]` \u2192 new balance, or `\"\"` if no account. `[\"TRANSFER\", from, to, amt]` \u2192 sender's new balance, or `\"\"` if an account is missing, from == to, or funds are short. `[\"TOP\", n]` \u2192 `\"id(balance), ...\"` for the n richest, balance high\u2192low then id A\u2192Z.","solution":"def bankSystem(queries):\n    acc, out = {}, []\n    for q in queries:\n        op, *a = q\n        if op == 'CREATE':\n            if a[0] in acc:\n                out.append('false')\n            else:\n                acc[a[0]] = 0\n                out.append('true')\n        elif op == 'DEPOSIT':\n            if a[0] not in acc:\n                out.append('')\n            else:\n                acc[a[0]] += int(a[1])\n                out.append(str(acc[a[0]]))\n        elif op == 'TRANSFER':\n            f, t, amt = a[0], a[1], int(a[2])\n            if f not in acc or t not in acc or f == t or acc[f] < amt:\n                out.append('')\n            else:\n                acc[f] -= amt\n                acc[t] += amt\n                out.append(str(acc[f]))\n        elif op == 'TOP':\n            top = sorted(acc.items(), key=lambda x: (-x[1], x[0]))[:int(a[0])]\n            out.append(', '.join(f'{k}({v})' for k, v in top))\n    return out","hint":"","df":false,"starter":"def bankSystem(queries):\n    # your code here\n    pass\n","tests":[{"args":[[["CREATE","a"],["CREATE","a"],["DEPOSIT","a","100"],["CREATE","b"],["TRANSFER","a","b","30"],["TOP","5"]]],"expected":["true","false","100","true","70","a(70), b(30)"],"shown":true},{"args":[[["TOP","3"]]],"expected":[""],"shown":false},{"args":[[["CREATE","x"],["TRANSFER","x","x","1"],["TRANSFER","x","q","1"],["DEPOSIT","q","5"],["TRANSFER","x","x","0"]]],"expected":["true","","","",""],"shown":false},{"args":[[["CREATE","y"],["CREATE","x"],["DEPOSIT","x","10"],["DEPOSIT","y","10"],["TOP","1"]]],"expected":["true","true","10","10","x(10)"],"shown":false}]}]}]},{"id":"scan","title":"Sort, then scan","lessons":[{"id":"scanning","title":"Scan in order","note":"- **Pattern C**: sort (or group then sort), then compare each item with the one before\n- Track a running best: lowest price so far, current streak, last interval\n- `zip(xs, xs[1:])` gives consecutive pairs after sorting\n- One pass keeps big inputs fast","example":"xs = sorted([5, 1, 2, 9, 3])\nfor a, b in zip(xs, xs[1:]):\n    print(a, b, 'gap' if b - a > 1 else 'next')","problems":[{"id":"maxProfit","title":"Best stock trade","level":"medium","fn":"maxProfit","params":"prices","prompt":"Buy once, sell once later. Return the best profit, or 0 if none is possible.","solution":"def maxProfit(prices):\n    best, low = 0, float('inf')\n    for p in prices:\n        low = min(low, p)\n        best = max(best, p - low)\n    return best","hint":"Track the lowest price so far; at each price, check price - lowest.","df":false,"starter":"def maxProfit(prices):\n    # your code here\n    pass\n","tests":[{"args":[[7,1,5,3,6,4]],"expected":5,"shown":true},{"args":[[7,6,4,3,1]],"expected":0,"shown":true},{"args":[[]],"expected":0,"shown":false},{"args":[[5]],"expected":0,"shown":false},{"args":[[2,4,1,7]],"expected":6,"shown":false},{"args":[{"__py__":"list(range(100000, 0, -1))"}],"expected":0,"shown":false}]},{"id":"mergeIntervals","title":"Merge intervals","level":"medium","fn":"mergeIntervals","params":"intervals","prompt":"Merge overlapping `[start, end]` intervals (touching ones too) and return them sorted.","solution":"def mergeIntervals(intervals):\n    out = []\n    for s, e in sorted(intervals):\n        if out and s <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return out","hint":"","df":false,"starter":"def mergeIntervals(intervals):\n    # your code here\n    pass\n","tests":[{"args":[[[1,3],[2,6],[8,10],[15,18]]],"expected":[[1,6],[8,10],[15,18]],"shown":true},{"args":[[[1,4],[4,5]]],"expected":[[1,5]],"shown":true},{"args":[[]],"expected":[],"shown":false},{"args":[[[1,10],[2,3]]],"expected":[[1,10]],"shown":false},{"args":[[[5,8],[1,3],[2,4],[10,12],[8,9]]],"expected":[[1,4],[5,9],[10,12]],"shown":false}]},{"id":"countSessions","title":"Count sessions","level":"hard","fn":"countSessions","params":"events","prompt":"`events` are `[user, minute]` pairs in any order. Per user, a new session starts when the gap since their previous event is **more than 30** minutes. Return `[[user, sessions], ...]` sorted by user.","solution":"def countSessions(events):\n    t = {}\n    for u, m in events:\n        t.setdefault(u, []).append(m)\n    out = []\n    for u in sorted(t):\n        xs = sorted(t[u])\n        out.append([u, 1 + sum(1 for a, b in zip(xs, xs[1:]) if b - a > 30)])\n    return out","hint":"","df":false,"starter":"def countSessions(events):\n    # your code here\n    pass\n","tests":[{"args":[[["u1",0],["u1",10],["u1",50],["u2",5]]],"expected":[["u1",2],["u2",1]],"shown":true},{"args":[[]],"expected":[],"shown":false},{"args":[[["b",100],["a",30],["a",0],["b",131],["b",161]]],"expected":[["a",1],["b",2]],"shown":false},{"args":[[["x",0],["x",30],["x",60],["x",91]]],"expected":[["x",2]],"shown":false}]}]}]},{"id":"pandas","title":"pandas","lessons":[{"id":"dfbasics","title":"DataFrame basics","note":"- A DataFrame is a table; `df['col']` is one column (a Series)\n- Filter rows: `df[df['amount'] > 100]`; combine with `&` and `|`, each condition in `( )`\n- Sort: `df.sort_values('amount', ascending=False)`\n- `.tolist()` turns a column into a plain list; `len(df)` counts rows","example":"import pandas as pd\ndf = pd.DataFrame({'id': [1, 2, 3], 'amount': [50, 250, 120]})\nprint(df[df['amount'] > 100]['id'].tolist())","problems":[{"id":"highValueOrders","title":"Big orders","level":"easy","fn":"highValueOrders","params":"df, threshold","prompt":"`df` has columns `order_id, amount`. Return a list of `order_id` with amount above `threshold`, sorted ascending.","solution":"def highValueOrders(df, threshold):\n    return sorted(df[df['amount'] > threshold]['order_id'].tolist())","hint":"","df":true,"starter":"def highValueOrders(df, threshold):\n    # your code here\n    pass\n","tests":[{"args":[{"__df__":{"order_id":[3,1,2],"amount":[500,20,300]}},100],"expected":[2,3],"shown":true},{"args":[{"__df__":{"order_id":[1],"amount":[5]}},10],"expected":[],"shown":false},{"args":[{"__df__":{"order_id":[9,8],"amount":[10,10]}},9],"expected":[8,9],"shown":false}]},{"id":"countByRegion","title":"Orders per region","level":"easy","fn":"countByRegion","params":"df","prompt":"`df` has a `region` column. Return a dict region \u2192 number of rows.","solution":"def countByRegion(df):\n    return df['region'].value_counts().to_dict()","hint":"","df":true,"starter":"def countByRegion(df):\n    # your code here\n    pass\n","tests":[{"args":[{"__df__":{"region":["N","S","N"]}}],"expected":{"N":2,"S":1},"shown":true},{"args":[{"__df__":{"region":["E"]}}],"expected":{"E":1},"shown":false}]}]},{"id":"groupby","title":"groupby and agg","note":"- `df.groupby('region')['amount'].sum()` gives one total per region\n- Keep keys as columns: `groupby('region', as_index=False)`\n- Name outputs: `.agg(total=('amount', 'sum'), n=('order_id', 'count'))`\n- Top n per group: sort first, then `.groupby('region').head(n)`\n- Finish with `.reset_index(drop=True)` for a clean 0..n-1 index","example":"import pandas as pd\ndf = pd.DataFrame({'region': ['N', 'S', 'N'], 'amount': [10, 5, 7]})\nprint(df.groupby('region', as_index=False).agg(total=('amount', 'sum')))","problems":[{"id":"totalByRegion","title":"Total per region","level":"medium","fn":"totalByRegion","params":"df","prompt":"`df` has `region, amount`. Return a DataFrame with columns `region, total`, sorted by region.","solution":"def totalByRegion(df):\n    return df.groupby('region', as_index=False).agg(total=('amount', 'sum')).sort_values('region').reset_index(drop=True)","hint":"","df":true,"starter":"def totalByRegion(df):\n    # your code here\n    pass\n","tests":[{"args":[{"__df__":{"region":["S","N","S"],"amount":[5,10,7]}}],"expected":{"region":["N","S"],"total":[10,12]},"shown":true},{"args":[{"__df__":{"region":["A"],"amount":[1.5]}}],"expected":{"region":["A"],"total":[1.5]},"shown":false}]},{"id":"topNPerGroup","title":"Top n per region","level":"medium","fn":"topNPerGroup","params":"df, n","prompt":"Columns `order_id, region, amount`. Keep the top n rows per region by amount (ties: smaller order_id first). Sort by region A\u2192Z, amount high\u2192low, order_id ascending.","solution":"def topNPerGroup(df, n):\n    out = df.sort_values(['region', 'amount', 'order_id'], ascending=[True, False, True])\n    return out.groupby('region').head(n).reset_index(drop=True)","hint":"","df":true,"starter":"def topNPerGroup(df, n):\n    # your code here\n    pass\n","tests":[{"args":[{"__df__":{"order_id":[1,2,3,4,5,6],"region":["N","N","N","S","S","E"],"amount":[10,50,50,5,7,1]}},2],"expected":{"order_id":[6,2,3,5,4],"region":["E","N","N","S","S"],"amount":[1,50,50,7,5]},"shown":true},{"args":[{"__df__":{"order_id":[9,8],"region":["W","W"],"amount":[3,3]}},1],"expected":{"order_id":[8],"region":["W"],"amount":[3]},"shown":false}]}]},{"id":"merge","title":"merge and transform","note":"- `orders.merge(customers, on='customer_id', how='left')` brings columns across\n- `how='inner'` keeps only matches; `how='left'` keeps every left row\n- `transform('sum')` puts a group's total on **every row**, great for shares\n- `fillna(...)` fills missing values; `.round(1)` rounds","example":"import pandas as pd\ndf = pd.DataFrame({'r': ['N', 'N', 'S'], 'x': [1, 3, 4]})\ndf['share'] = df['x'] / df.groupby('r')['x'].transform('sum')\nprint(df)","problems":[{"id":"addCustomerName","title":"Look up names","level":"medium","fn":"addCustomerName","params":"orders, customers","prompt":"`orders`: `order_id, customer_id`. `customers`: `customer_id, name`. Return `orders` with a `name` column added (keep every order; unknown customers get `\"unknown\"`), columns `order_id, customer_id, name`, sorted by order_id.","solution":"def addCustomerName(orders, customers):\n    m = orders.merge(customers, on='customer_id', how='left')\n    m['name'] = m['name'].fillna('unknown')\n    return m[['order_id', 'customer_id', 'name']].sort_values('order_id').reset_index(drop=True)","hint":"","df":true,"starter":"def addCustomerName(orders, customers):\n    # your code here\n    pass\n","tests":[{"args":[{"__df__":{"order_id":[2,1,3],"customer_id":["c1","c2","c9"]}},{"__df__":{"customer_id":["c1","c2"],"name":["Ann","Bo"]}}],"expected":{"order_id":[1,2,3],"customer_id":["c2","c1","c9"],"name":["Bo","Ann","unknown"]},"shown":true}]},{"id":"categoryShare","title":"Share within region","level":"hard","fn":"categoryShare","params":"df","prompt":"Columns `region, category, amount`. For each region and category: `share_pct` = category total \u00f7 region total \u00d7 100, rounded to 1. Return columns `region, category, share_pct` sorted by region A\u2192Z, share_pct high\u2192low, category A\u2192Z.","solution":"def categoryShare(df):\n    g = df.groupby(['region', 'category'], as_index=False)['amount'].sum()\n    g['share_pct'] = (g['amount'] / g.groupby('region')['amount'].transform('sum') * 100).round(1)\n    g = g.sort_values(['region', 'share_pct', 'category'], ascending=[True, False, True])\n    return g[['region', 'category', 'share_pct']].reset_index(drop=True)","hint":"","df":true,"starter":"def categoryShare(df):\n    # your code here\n    pass\n","tests":[{"args":[{"__df__":{"region":["N","N","N","S","S"],"category":["x","y","x","x","z"],"amount":[10,20,10,5,5]}}],"expected":{"region":["N","N","S","S"],"category":["x","y","x","z"],"share_pct":[50.0,50.0,50.0,50.0]},"shown":true},{"args":[{"__df__":{"region":["A","A","A"],"category":["p","q","r"],"amount":[1,1,1]}}],"expected":{"region":["A","A","A"],"category":["p","q","r"],"share_pct":[33.3,33.3,33.3]},"shown":false}]}]}]}];
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inline = s => esc(s).split('`').map((x, i) => i % 2 ? '<code>' + x + '</code>' : x.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')).join('');
+let S = {solved: {}, code: {}, tab: {}};
+try { S = Object.assign(S, JSON.parse(localStorage.getItem('pyprep-v1') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('pyprep-v1', JSON.stringify(S)); } catch (e) {} };
+
+const LESSONS = [];
+COURSE.forEach(u => u.lessons.forEach(l => { l.unit = u; l.key = u.id + '-' + l.id; LESSONS.push(l); }));
+const PROBS = LESSONS.flatMap(l => l.problems);
+const solvedIn = ps => ps.filter(p => S.solved[p.id]).length;
+
+function progress() {
+  const n = solvedIn(PROBS);
+  $('#pt').textContent = n + ' / ' + PROBS.length;
+  $('#pf').style.width = (100 * n / PROBS.length) + '%';
+}
+
+/* ---------- Python: worker file -> worker blob -> on the page ---------- */
+const PYV = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const WSRC = "importScripts(\"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js\");\nlet py, pandas = false;\nconst ready = (async () => {\n  try {\n    py = await loadPyodide({indexURL: \"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/\"});\n    py.runPython(\"import io\\nimport json\\nimport sys\\nimport time\\n\\n_LIMIT = None  # seconds; set when Python runs on the page itself (no worker to stop it)\\n\\n\\nclass _Stop(BaseException):\\n    pass\\n\\n\\ndef _guard():\\n    if not _LIMIT:\\n        return\\n    deadline = time.time() + _LIMIT\\n\\n    def tr(frame, event, arg):\\n        if time.time() > deadline:\\n            raise _Stop()\\n        return tr\\n    sys.settrace(tr)\\n\\n\\nSTOP_MSG = \\\"Stopped after {} seconds: an endless loop, or too slow for a big input. Aim for one pass over the data.\\\"\\n\\n\\ndef _conv(a):\\n    if isinstance(a, dict) and list(a) == [\\\"__df__\\\"]:\\n        import pandas as pd\\n        return pd.DataFrame(a[\\\"__df__\\\"])\\n    if isinstance(a, dict) and list(a) == [\\\"__py__\\\"]:\\n        return eval(a[\\\"__py__\\\"])\\n    if isinstance(a, list):\\n        return [_conv(x) for x in a]\\n    if isinstance(a, dict):\\n        return {k: _conv(v) for k, v in a.items()}\\n    return a\\n\\n\\ndef _norm(x):\\n    try:\\n        import pandas as pd\\n        if isinstance(x, pd.DataFrame):\\n            return {str(c): [_norm(v) for v in x[c].tolist()] for c in x.columns}\\n        if isinstance(x, pd.Series):\\n            return [_norm(v) for v in x.tolist()]\\n    except ImportError:\\n        pass\\n    if hasattr(x, \\\"item\\\") and not isinstance(x, (list, dict, str)):\\n        try:\\n            x = x.item()\\n        except Exception:\\n            pass\\n    if isinstance(x, (list, tuple)):\\n        return [_norm(v) for v in x]\\n    if isinstance(x, dict):\\n        return {str(k): _norm(v) for k, v in x.items()}\\n    if isinstance(x, float) and x != x:\\n        return None\\n    return x\\n\\n\\ndef _same(g, e):\\n    if isinstance(e, bool) or isinstance(g, bool):\\n        return isinstance(g, bool) and isinstance(e, bool) and g == e\\n    if isinstance(e, (int, float)) and isinstance(g, (int, float)):\\n        return abs(g - e) < 1e-6\\n    if isinstance(e, list):\\n        return isinstance(g, list) and len(g) == len(e) and all(_same(a, b) for a, b in zip(g, e))\\n    if isinstance(e, dict):\\n        return isinstance(g, dict) and set(g) == set(e) and all(_same(g[k], e[k]) for k in e)\\n    return g == e\\n\\n\\ndef run_tests(code, fn, tests_json):\\n    tests = json.loads(tests_json)\\n    buf, old = io.StringIO(), sys.stdout\\n    sys.stdout = buf\\n    out = {\\\"error\\\": None, \\\"results\\\": [], \\\"stdout\\\": \\\"\\\"}\\n    try:\\n        ns = {\\\"__name__\\\": \\\"__main__\\\"}\\n        _guard()\\n        exec(code, ns)\\n        f = ns.get(fn)\\n        if not callable(f):\\n            out[\\\"error\\\"] = f\\\"Define a function named {fn}.\\\"\\n        else:\\n            for t in tests:\\n                try:\\n                    got = _norm(f(*[_conv(a) for a in t[\\\"args\\\"]]))\\n                    ok = _same(got, t[\\\"expected\\\"])\\n                except Exception as e:\\n                    got, ok = f\\\"{type(e).__name__}: {e}\\\", False\\n                out[\\\"results\\\"].append({\\\"ok\\\": ok, \\\"got\\\": got})\\n    except _Stop:\\n        out[\\\"error\\\"], out[\\\"results\\\"] = STOP_MSG.format(_LIMIT), []\\n    except Exception as e:\\n        out[\\\"error\\\"] = f\\\"{type(e).__name__}: {e}\\\"\\n    finally:\\n        sys.settrace(None)\\n        sys.stdout = old\\n    out[\\\"stdout\\\"] = buf.getvalue()[-3000:]\\n    return json.dumps(out, default=str)\\n\\n\\ndef run_code(code):\\n    buf, old = io.StringIO(), sys.stdout\\n    sys.stdout = buf\\n    err = None\\n    try:\\n        _guard()\\n        exec(code, {\\\"__name__\\\": \\\"__main__\\\"})\\n    except _Stop:\\n        err = STOP_MSG.format(_LIMIT)\\n    except Exception as e:\\n        err = f\\\"{type(e).__name__}: {e}\\\"\\n    finally:\\n        sys.settrace(None)\\n        sys.stdout = old\\n    return json.dumps({\\\"stdout\\\": buf.getvalue()[-3000:], \\\"error\\\": err})\\n\");\n    postMessage({type: \"ready\"});\n  } catch (e) { postMessage({type: \"fail\", text: String(e)}); }\n})();\nonmessage = async (e) => {\n  const m = e.data; await ready;\n  try {\n    if (m.pandas && !pandas) { postMessage({type: \"status\", text: \"Loading pandas (one time)...\"}); await py.loadPackage(\"pandas\"); pandas = true; }\n    py.globals.set(\"_c\", m.code);\n    let r;\n    if (m.kind === \"test\") { py.globals.set(\"_f\", m.fn); py.globals.set(\"_t\", m.tests); r = py.runPython(\"run_tests(_c, _f, _t)\"); }\n    else r = py.runPython(\"run_code(_c)\");\n    postMessage({type: \"result\", id: m.id, data: JSON.parse(r), pandas});\n  } catch (err) { postMessage({type: \"result\", id: m.id, data: {error: String(err), results: [], stdout: \"\"}, pandas}); }\n};\n";
+let mode = 'file', worker = null, wReady = false, pandasOn = false, seq = 0, mainPy = null, mainLoading = false;
+const pending = new Map(), queue = [];
+const status = t => { $('#st').textContent = t; };
+const failMsg = () => status('Python could not load. Check your connection and reload.');
+function nowReady() { wReady = true; status('Python ready'); queue.splice(0).forEach(f => f()); }
+function fallback() {
+  try { worker && worker.terminate(); } catch (e) {}
+  worker = null;
+  mode = mode === 'file' ? 'blob' : 'main';
+  startPython();
+}
+function startPython() {
+  wReady = false;
+  status('Downloading Python (first time only)...');
+  if (mode === 'main') return startMain();
+  pandasOn = false;
+  try {
+    worker = mode === 'file' ? new Worker('worker.js') : new Worker(URL.createObjectURL(new Blob([WSRC], {type: 'text/javascript'})));
+  } catch (e) { return fallback(); }
+  worker.onmessage = e => {
+    const m = e.data;
+    if (m.type === 'ready') nowReady();
+    else if (m.type === 'status') status(m.text);
+    else if (m.type === 'fail') fallback();
+    else if (m.type === 'result') {
+      pandasOn = m.pandas;
+      const p = pending.get(m.id);
+      if (p) { clearTimeout(p.t); pending.delete(m.id); status('Python ready'); p.res(m.data); }
+    }
+  };
+  worker.onerror = e => { if (!wReady) { if (e.preventDefault) e.preventDefault(); fallback(); } else status('Python stopped. Reload the page.'); };
+}
+function startMain() {
+  if (mainPy) return nowReady();
+  if (mainLoading) return;
+  mainLoading = true;
+  const s = document.createElement('script');
+  s.src = PYV + 'pyodide.js';
+  s.onload = async () => {
+    try {
+      mainPy = await loadPyodide({indexURL: PYV});
+      mainPy.runPython($('#harness').textContent);
+      mainPy.runPython('_LIMIT = 10');
+      nowReady();
+    } catch (e) { failMsg(); }
+  };
+  s.onerror = failMsg;
+  document.head.appendChild(s);
+}
+function runPy(msg, needPandas) {
+  if (!worker && !mainPy && !mainLoading) startPython();
+  if (!wReady) return new Promise(res => queue.push(() => runPy(msg, needPandas).then(res)));
+  if (mode === 'main') return new Promise(res => {
+    status('Running...');
+    setTimeout(async () => {
+      let out;
+      try {
+        if (needPandas && !pandasOn) { status('Loading pandas (one time)...'); await mainPy.loadPackage('pandas'); pandasOn = true; }
+        mainPy.globals.set('_c', msg.code);
+        if (msg.kind === 'test') { mainPy.globals.set('_f', msg.fn); mainPy.globals.set('_t', msg.tests); out = mainPy.runPython('run_tests(_c, _f, _t)'); }
+        else out = mainPy.runPython('run_code(_c)');
+        out = JSON.parse(out);
+      } catch (err) { out = {error: String(err), results: [], stdout: ''}; }
+      status('Python ready'); res(out);
+    }, 30);
+  });
+  const limit = needPandas && !pandasOn ? 120000 : 10000;
+  return new Promise(res => {
+    const id = ++seq;
+    const t = setTimeout(() => {
+      pending.delete(id); worker.terminate(); worker = null; startPython();
+      res({error: 'Stopped after ' + limit / 1000 + ' seconds: an endless loop, or too slow for a big input. Aim for one pass over the data.', results: [], stdout: ''});
+    }, limit);
+    pending.set(id, {res, t});
+    status('Running...');
+    worker.postMessage(Object.assign({id, pandas: needPandas}, msg));
+  });
+}
+
+/* ---------- formatting ---------- */
+function pyf(v) {
+  if (v === null || v === undefined) return 'None';
+  if (v === true) return 'True';
+  if (v === false) return 'False';
+  if (Array.isArray(v)) return '[' + v.map(pyf).join(', ') + ']';
+  if (typeof v === 'object') {
+    const k = Object.keys(v);
+    if (k.length === 1 && k[0] === '__df__') return 'DataFrame(' + pyf(v.__df__) + ')';
+    if (k.length === 1 && k[0] === '__py__') return v.__py__;
+    return '{' + k.map(x => JSON.stringify(x) + ': ' + pyf(v[x])).join(', ') + '}';
+  }
+  return typeof v === 'string' ? JSON.stringify(v) : String(v);
+}
+const cut = (s, n = 220) => s.length > n ? s.slice(0, n) + ' ...' : s;
+const argStr = (p, args) => { const names = p.params.split(',').map(s => s.trim()); return args.map((a, i) => (names[i] || 'arg') + ' = ' + cut(pyf(a))).join(', '); };
+const noteHtml = n => '<ul>' + n.split('\n').filter(x => x.trim()).map(x => '<li>' + inline(x.replace(/^- /, '')) + '</li>').join('') + '</ul>';
+
+/* ---------- views ---------- */
+function nextOpen() {
+  for (const l of LESSONS) if (l.problems.some(p => !S.solved[p.id])) return l;
+  return LESSONS[0];
+}
+function home() {
+  const nx = nextOpen(), done = solvedIn(PROBS);
+  $('#app').innerHTML = `
+  <section class="hero">
+    <div>
+      <h2>Learn it in small steps, then prove it with code</h2>
+      <p>Each lesson is a handful of short notes and one example you can run. Then you solve small problems in the editor, and real Python checks them against tests. The problems get harder as you go, ending at the level of a timed data science coding test.</p>
+    </div>
+    <div class="next">
+      <div class="cnt">${done ? 'Continue' : 'Start here'} &middot; ${esc(nx.unit.title)}</div>
+      <b>${esc(nx.title)}</b>
+      <button class="pri" id="go">${done ? 'Continue' : 'Start lesson 1'}</button>
+    </div>
+  </section>
+  <div class="path">${COURSE.map(u => {
+    const ps = u.lessons.flatMap(l => l.problems), s = solvedIn(ps);
+    return `<div class="unit"><div class="top"><h3>${esc(u.title)}</h3><span class="cnt">${s}/${ps.length}</span><div class="bar"><i style="width:${100 * s / ps.length}%"></i></div></div>
+    ${u.lessons.map(l => { const k = solvedIn(l.problems), all = k === l.problems.length;
+      return `<a class="les" href="#lesson-${l.key}"><span>${esc(l.title)}</span><span class="cnt ${all ? 'done' : ''}">${all ? 'Done' : k + '/' + l.problems.length}</span></a>`; }).join('')}</div>`;
+  }).join('')}</div>`;
+  $('#go').onclick = () => { location.hash = 'lesson-' + nx.key; };
+}
+
+function lesson(l) {
+  if (!worker && !mainPy && !mainLoading) startPython();
+  const i = LESSONS.indexOf(l), prev = LESSONS[i - 1], next = LESSONS[i + 1];
+  if (S.tab[l.key] === undefined) { const f = l.problems.findIndex(p => !S.solved[p.id]); S.tab[l.key] = f < 0 ? 0 : f; }
+  $('#app').innerHTML = `
+  <div class="lesson">
+    <div class="crumb"><a href="#home">All lessons</a> &middot; ${esc(l.unit.title)}</div>
+    <h2>${esc(l.title)}</h2>
+    <div class="note">${noteHtml(l.note)}</div>
+    <div class="box"><div class="hd"><span>Example</span><button id="exrun">Run</button></div><pre>${esc(l.example)}</pre><pre class="out" id="exout" hidden></pre></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="prob"></div>
+    <div class="nav">${prev ? `<a href="#lesson-${prev.key}">Back: ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a href="#lesson-${next.key}">Next: ${esc(next.title)}</a>` : `<a href="#home">All lessons</a>`}</div>
+  </div>`;
+  $('#exrun').onclick = async () => {
+    const o = $('#exout'); o.hidden = false; o.textContent = 'Running...';
+    const r = await runPy({kind: 'run', code: l.example}, /pandas/.test(l.example));
+    o.textContent = (r.stdout || '') + (r.error ? '\n' + r.error : '') || '(no output)';
+  };
+  tabs(l); problem(l);
+  window.scrollTo(0, 0);
+}
+function tabs(l) {
+  $('#tabs').innerHTML = l.problems.map((p, j) => `<button data-j="${j}" class="${S.tab[l.key] === j ? 'on' : ''}"><span class="dot ${S.solved[p.id] ? 'y' : ''}"></span>${j + 1}. ${esc(p.title)}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { S.tab[l.key] = +b.dataset.j; save(); tabs(l); problem(l); });
+}
+function problem(l) {
+  const p = l.problems[S.tab[l.key]];
+  const shown = p.tests.filter(t => t.shown);
+  $('#prob').innerHTML = `
+  <div class="prob">
+    <h3>${esc(p.title)} <span class="lvl ${p.level}">${p.level}</span>${p.df ? ' <span class="lvl">pandas</span>' : ''}</h3>
+    <div class="prompt">${inline(p.prompt)}</div>
+    <div class="exs">${shown.map(t => `<div>${esc(p.fn)}(${esc(argStr(p, t.args))}) <b>&rarr;</b> ${esc(cut(pyf(t.expected)))}</div>`).join('')}</div>
+    <div class="keys" id="keys">${['Tab', ':', '(', ')', '[', ']', '{', '}', '_', '=', "'", '#'].map(k => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+    <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your code"></textarea>
+    <div class="acts"><button class="pri" id="run">Run tests</button><button id="rst">Reset code</button><button id="undo" hidden>Undo reset</button></div>
+    <div class="res" id="res"></div>
+    ${p.hint ? `<details><summary>Hint</summary><p>${inline(p.hint)}</p></details>` : ''}
+    <details><summary>Show a solution (try first)</summary><pre>${esc(p.solution)}</pre></details>
+  </div>`;
+  const ed = $('#ed');
+  ed.value = S.code[p.id] ?? p.starter;
+  const put = t => { ed.setRangeText(t, ed.selectionStart, ed.selectionEnd, 'end'); ed.dispatchEvent(new Event('input')); };
+  ed.oninput = () => { S.code[p.id] = ed.value; save(); };
+  ed.onkeydown = e => {
+    if (e.key === 'Tab') { e.preventDefault(); put('    '); }
+    else if (e.key === 'Enter' && !e.isComposing) {
+      const v = ed.value, s = ed.selectionStart, line = v.slice(v.lastIndexOf('\n', s - 1) + 1, s);
+      let ind = line.match(/^ */)[0]; if (/:\s*$/.test(line)) ind += '    ';
+      e.preventDefault(); put('\n' + ind);
+    }
+  };
+  $('#keys').querySelectorAll('button').forEach(b => {
+    b.onpointerdown = e => e.preventDefault();
+    b.onclick = () => { ed.focus(); put(b.dataset.k === 'Tab' ? '    ' : b.dataset.k); };
+  });
+  let before = null;
+  $('#rst').onclick = () => { before = ed.value; ed.value = p.starter; ed.dispatchEvent(new Event('input')); $('#undo').hidden = false; };
+  $('#undo').onclick = () => { if (before !== null) { ed.value = before; ed.dispatchEvent(new Event('input')); } $('#undo').hidden = true; };
+  $('#run').onclick = async () => {
+    const res = $('#res'), btn = $('#run');
+    btn.disabled = true; res.innerHTML = '<div class="t">Running your code...</div>';
+    const tests = p.tests.map(t => ({args: t.args, expected: t.expected}));
+    const r = await runPy({kind: 'test', code: ed.value, fn: p.fn, tests: JSON.stringify(tests)}, p.df);
+    btn.disabled = false;
+    if (r.error) {
+      res.innerHTML = `<div class="sum no">Your code didn't run</div><div class="t"><pre>${esc(r.error)}</pre></div>`;
+    } else {
+      const ok = r.results.filter(x => x.ok).length, all = ok === tests.length;
+      if (all && !S.solved[p.id]) { S.solved[p.id] = true; save(); progress(); tabs(l); }
+      const nextP = l.problems.findIndex(q => !S.solved[q.id]);
+      res.innerHTML = `<div class="sum ${all ? 'ok' : 'no'}">${all ? 'Solved: all ' + tests.length + ' tests passed' : ok + ' of ' + tests.length + ' tests passed'}</div>` +
+        (all && nextP >= 0 ? `<button class="pri" id="nxp">Next problem</button>` : '') +
+        r.results.map((x, j) => {
+          const t = p.tests[j], lab = t.shown ? 'Example' : 'Hidden test';
+          if (x.ok) return `<div class="t"><span class="k ok">Pass</span> &middot; ${lab} ${j + 1}</div>`;
+          return `<div class="t"><span class="k no">Fail</span> &middot; ${lab} ${j + 1}<pre>input:    ${esc(argStr(p, t.args))}\nexpected: ${esc(cut(pyf(t.expected)))}\ngot:      ${esc(cut(typeof x.got === 'string' && /Error/.test(x.got) ? x.got : pyf(x.got)))}</pre></div>`;
+        }).join('') +
+        (r.stdout ? `<div class="t"><span class="k">Printed output</span><pre>${esc(r.stdout)}</pre></div>` : '');
+      const nb = $('#nxp'); if (nb) nb.onclick = () => { S.tab[l.key] = nextP; save(); tabs(l); problem(l); };
+    }
+  };
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  const l = h.startsWith('lesson-') && LESSONS.find(x => 'lesson-' + x.key === h);
+  l ? lesson(l) : home();
+  progress();
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
