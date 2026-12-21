@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Civics Coach — U.S. Citizenship Test Prep</title>
-<meta name="claude:search" content="A study site for the 2025 U.S. naturalization civics test with all 128 official USCIS questions and answers. Pick your state to see your senators, governor and capital, then study by list, flashcards or a timed-style practice interview read aloud. Includes the 65/20 starred set, a table of answers that change after elections, English reading and writing practice with the official vocabulary lists, interview speaking practice, N-400 vocabulary and the Oath of Allegiance. Also known as a citizenship test prep app or N-400 civics quiz.">
+<meta name="claude:search" content="A study site for the 2025 U.S. naturalization civics test with all 128 official USCIS questions and answers. Pick your state to see your senators, governor and capital, then study by list, flashcards or a timed-style practice interview read aloud. Includes the 65/20 starred set, a table of answers that change after elections, English reading and writing practice with the official vocabulary lists, interview speaking practice, N-400 vocabulary, a vocabulary list with simple meanings and examples, and the Oath of Allegiance. Also known as a citizenship test prep app or N-400 civics quiz.">
 <style>
 :root{
   --paper:#f7f4ee; --card:#fffdf9; --ink:#1b2438; --muted:#5d6577; --line:#e2dccf;
@@ -138,6 +138,13 @@ footer{color:var(--muted);font-size:.82rem;padding:30px 0 40px;border-top:1px so
 .diff .bad{color:var(--red);font-weight:700;text-decoration:underline}
 .diff .miss{color:var(--red);font-weight:700}
 .oathbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;font-family:var(--serif);font-size:1.05rem;line-height:1.7}
+.vrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start}
+.vrow.known{border-left:4px solid var(--green)}
+.vrow .vw{font-weight:700;font-size:1.05rem}
+.vrow .vm{display:block;margin-top:2px}
+.vrow .vx{display:block;color:var(--muted);font-size:.9rem;font-style:italic;margin-top:3px}
+.vrow .vb{margin-left:auto;display:flex;gap:6px;flex:none}
+.lt{font-size:.7rem;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:6px;background:var(--navy-soft);color:var(--navy);vertical-align:2px}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:600px){
@@ -189,6 +196,7 @@ footer{color:var(--muted);font-size:.82rem;padding:30px 0 40px;border-top:1px so
     <button role="tab" data-tab="cards" aria-selected="false">Flashcards</button>
     <button role="tab" data-tab="interview" aria-selected="false">Practice interview</button>
     <button role="tab" data-tab="live" aria-selected="false">Answers that change</button>
+    <button role="tab" data-tab="vocab" aria-selected="false">Vocabulary &amp; meanings</button>
     <button role="tab" data-tab="english" aria-selected="false">English test</button>
     <button role="tab" data-tab="talk" aria-selected="false">Interview &amp; oath</button>
     <button role="tab" data-tab="about" aria-selected="false">How the day works</button>
@@ -265,6 +273,28 @@ footer{color:var(--muted);font-size:.82rem;padding:30px 0 40px;border-top:1px so
     </div>
   </section>
 
+  <!-- VOCABULARY -->
+  <section id="tab-vocab" role="tabpanel" class="hidden">
+    <div class="prose"><p>Every word you need, with a simple meaning and an example. <b>English test words</b> are the complete official USCIS reading (R) and writing (W) lists. <b>Civics words</b> help you understand the 128 questions. <b>Interview words</b> appear on Form N-400.</p></div>
+    <div class="toolbar" id="vSets"></div>
+    <div class="toolbar">
+      <input type="search" id="vSearch" placeholder="Search words or meanings…" aria-label="Search vocabulary">
+      <button class="chip" id="vQuizBtn" aria-pressed="false">Quiz me</button>
+    </div>
+    <div class="progress"><span id="vCount"></span><div class="bar"><i id="vBar"></i></div></div>
+    <div id="vList"></div>
+    <div class="panel hidden" id="vQuiz">
+      <div class="kicker" id="vqKicker" style="color:var(--muted);font-size:.85rem"></div>
+      <div class="iq" id="vqMeaning"></div>
+      <div class="reveal hidden" id="vqAns"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="vqShow">Show the word</button>
+        <button class="btn good hidden" id="vqGot">I knew it</button>
+        <button class="btn bad hidden" id="vqMiss">Still learning</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ENGLISH -->
   <section id="tab-english" role="tabpanel" class="hidden">
     <div class="prose">
@@ -302,7 +332,7 @@ footer{color:var(--muted);font-size:.82rem;padding:30px 0 40px;border-top:1px so
     </div>
 
     <div id="engWords" class="hidden">
-      <p class="prose" style="color:var(--muted);font-size:.92rem">Tap any word to hear it. These are the official lists — the test sentences use only these words.</p>
+      <p class="prose" style="color:var(--muted);font-size:.92rem">Tap any word to hear it. For meanings and examples, open the <b>Vocabulary &amp; meanings</b> tab. These are the official lists — the test sentences use only these words.</p>
       <div id="wordLists"></div>
     </div>
   </section>
@@ -476,6 +506,153 @@ const TALK = {
  ["I will perform noncombatant service in the Armed Forces… when required by the law.","If the law requires it, I will help the military in a non-fighting role."],
  ["I will perform work of national importance under civilian direction when required by the law.","If the law requires it, I will do important civilian work for the country."],
  ["I take this obligation freely, without any mental reservation or purpose of evasion; so help me God.","I make this promise freely and honestly. (\"So help me God\" is optional.)"]
+]
+}
+;
+const VOCAB = {
+"english": [
+ ["Abraham Lincoln", "R", "The 16th President. He led the country during the Civil War and helped end slavery.", "Abraham Lincoln was President during the Civil War."],
+ ["Lincoln", "W", "Short for Abraham Lincoln, the 16th President.", "Lincoln was President during the Civil War."],
+ ["George Washington", "R", "The first President of the United States.", "George Washington was the first President."],
+ ["Washington", "W", "Can mean George Washington (the first President) or Washington State in the northwest.", "Washington was the first President."],
+ ["Adams", "W", "John Adams, the second President of the United States.", "Adams was the second President."],
+ ["Father of Our Country", "RW", "A name for George Washington, because he led the country at its start.", "Washington is the Father of Our Country."],
+ ["President", "RW", "The leader of the country and head of the executive branch.", "The President lives in the White House."],
+ ["Congress", "RW", "The part of government that makes federal laws. It has the Senate and the House of Representatives.", "Congress meets in Washington, D.C."],
+ ["Senators", "RW", "Members of the Senate. Each state has two.", "We have one hundred Senators."],
+ ["government", "R", "The group of people and offices that runs a country, state or city.", "The government makes laws."],
+ ["citizen / citizens", "RW", "A person who belongs to a country and has its full rights, such as voting.", "Citizens can vote."],
+ ["right", "RW", "Something the law says you are free to do or have.", "Citizens have the right to vote."],
+ ["Bill of Rights", "R", "The first ten amendments (changes) to the Constitution. They protect basic freedoms.", "Freedom of speech is in the Bill of Rights."],
+ ["freedom of speech", "W", "The right to say what you think without being punished by the government.", "Citizens have freedom of speech."],
+ ["free", "W", "Not controlled by others; able to choose for yourself.", "People come here to be free."],
+ ["vote", "RW", "To choose a leader or decide a question in an election.", "Citizens vote for the President."],
+ ["elect / elects", "RW", "To choose someone by voting.", "People elect Congress."],
+ ["taxes", "W", "Money people and businesses pay to the government.", "People pay taxes."],
+ ["capital", "RW", "The city where a government meets. The U.S. capital is Washington, D.C.", "Austin is the capital of Texas."],
+ ["state / states", "RW", "One of the 50 parts of the United States, such as Texas.", "We have fifty states."],
+ ["country", "R", "A nation with its own government, such as the United States or Mexico.", "Canada is a country north of the United States."],
+ ["city", "R", "A large town.", "Dallas is a city in Texas."],
+ ["White House", "RW", "The home and office of the President, in Washington, D.C.", "The President lives in the White House."],
+ ["American flag", "R", "The red, white and blue flag of the United States, with 50 stars and 13 stripes.", "The American flag has fifty stars."],
+ ["flag", "W", "A piece of cloth with colors and shapes that stands for a country.", "The flag is red, white, and blue."],
+ ["American Indians", "W", "The first people who lived in America, also called Native Americans.", "American Indians lived here first."],
+ ["Civil War", "W", "The war between the Northern and Southern states, 1861–1865.", "Lincoln was President during the Civil War."],
+ ["dollar bill", "RW", "Paper money worth one dollar. George Washington's picture is on it.", "Washington is on the dollar bill."],
+ ["America", "R", "Short name for the United States of America.", "People come to America to be free."],
+ ["United States / U.S.", "RW", "The United States of America, the country of 50 states.", "The United States has fifty states."],
+ ["Washington, D.C.", "W", "The capital city of the United States. It is not in any state.", "Congress meets in Washington, D.C."],
+ ["New York City", "W", "The largest U.S. city. It was the first capital of the United States.", "New York City was the first capital."],
+ ["Alaska", "W", "The largest U.S. state by size, in the far northwest.", "Alaska is the largest state."],
+ ["California", "W", "The U.S. state with the most people, on the west coast.", "California has the most people."],
+ ["Delaware", "W", "The first state to approve the Constitution (1787).", "Delaware was the first state."],
+ ["Canada", "W", "The country north of the United States.", "Canada is north of the United States."],
+ ["Mexico", "W", "The country south of the United States.", "Mexico is south of the United States."],
+ ["Presidents' Day", "RW", "Holiday in February that honors U.S. Presidents.", "Presidents' Day is in February."],
+ ["Memorial Day", "RW", "Holiday in May that honors soldiers who died serving the country.", "Memorial Day is in May."],
+ ["Flag Day", "RW", "Day in June (June 14) that honors the American flag.", "Flag Day is in June."],
+ ["Independence Day", "RW", "July 4, the birthday of the United States (1776). Also called the Fourth of July.", "Independence Day is in July."],
+ ["Labor Day", "RW", "Holiday in September that honors working people.", "Labor Day is in September."],
+ ["Columbus Day", "RW", "Holiday in October that remembers Christopher Columbus reaching the Americas in 1492.", "Columbus Day is in October."],
+ ["Thanksgiving", "RW", "Holiday in November for giving thanks, often with a family meal.", "Thanksgiving is in November."],
+ ["February", "W", "The second month of the year.", "Presidents' Day is in February."],
+ ["May", "W", "The fifth month of the year.", "Memorial Day is in May."],
+ ["June", "W", "The sixth month of the year.", "Flag Day is in June."],
+ ["July", "W", "The seventh month of the year.", "Independence Day is in July."],
+ ["September", "W", "The ninth month of the year.", "Labor Day is in September."],
+ ["October", "W", "The tenth month of the year.", "Columbus Day is in October."],
+ ["November", "W", "The eleventh month of the year.", "Thanksgiving is in November."],
+ ["How", "R", "Question word asking in what way or how much.", "How many states do we have?"],
+ ["What", "R", "Question word asking about a thing.", "What is the capital of the United States?"],
+ ["When", "R", "Question word asking about a time.", "When is Labor Day?"],
+ ["Where", "R", "Question word asking about a place.", "Where is the White House?"],
+ ["Who", "R", "Question word asking about a person.", "Who was the first President?"],
+ ["Why", "R", "Question word asking for a reason.", "Why do people come to America?"],
+ ["can", "RW", "Is able to, or is allowed to.", "Citizens can vote."],
+ ["come", "RW", "To move toward a place.", "People come here to be free."],
+ ["do / does", "R", "Helping word used in questions.", "Why do people want to vote?"],
+ ["have / has", "RW", "To own or hold something.", "California has the most people."],
+ ["is / are / was / be", "RW", "Forms of the verb \"to be\". Was = in the past.", "Washington was the first President."],
+ ["lives / lived", "RW", "Has a home in a place. Lived = in the past.", "The President lives in the White House."],
+ ["meet / meets", "RW", "To come together in one place.", "Congress meets in Washington, D.C."],
+ ["name", "R", "To say what something is called.", "Name one right in the Bill of Rights."],
+ ["pay", "RW", "To give money for something.", "People pay taxes."],
+ ["want", "RW", "To wish to have or do something.", "People want to be free."],
+ ["colors", "R", "Red, white and blue are colors.", "What are the colors of the American flag?"],
+ ["red", "W", "A color of the American flag.", "The flag is red, white, and blue."],
+ ["white", "W", "A color of the American flag.", "The flag is red, white, and blue."],
+ ["blue", "W", "A color of the American flag.", "The flag is red, white, and blue."],
+ ["first", "RW", "Number 1 in order; before all others.", "Washington was the first President."],
+ ["second", "RW", "Number 2 in order; after the first.", "Adams was the second President."],
+ ["one", "RW", "The number 1.", "Name one right."],
+ ["fifty / 50", "W", "The number 50. The U.S. has 50 states.", "We have fifty states."],
+ ["one hundred / 100", "W", "The number 100. The U.S. has 100 senators.", "We have one hundred Senators."],
+ ["many", "R", "A large number of.", "How many Senators do we have?"],
+ ["most", "RW", "More than all the others.", "California has the most people."],
+ ["largest", "RW", "Biggest of all.", "Alaska is the largest state."],
+ ["north", "RW", "The direction toward the top of a map.", "Canada is north of the United States."],
+ ["south", "RW", "The direction toward the bottom of a map.", "Mexico is south of the United States."],
+ ["people", "RW", "Men, women and children; persons.", "People pay taxes."],
+ ["here", "RW", "In this place.", "American Indians lived here first."],
+ ["during", "W", "At the same time as; while something was happening.", "Lincoln was President during the Civil War."],
+ ["a / the", "RW", "Small words before a noun. \"The\" points to one known thing.", "The President lives in the White House."],
+ ["and", "W", "Joins words together.", "The flag is red, white, and blue."],
+ ["for / in / of / on / to", "RW", "Small linking words for place, purpose or belonging.", "Washington is on the dollar bill."],
+ ["we", "RW", "You and me together; all of us.", "We have fifty states."]
+],
+"civics": [
+ ["Constitution", "The supreme law of the land. It sets up the government and protects people's rights."],
+ ["amendment", "A change or addition to the Constitution. There are 27."],
+ ["Declaration of Independence", "The 1776 document that said the American colonies were free from Britain."],
+ ["We the People", "The first words of the Constitution. They mean the people create and run the government."],
+ ["self-government", "People rule themselves through the leaders they elect."],
+ ["democracy", "Government by the people, usually through voting."],
+ ["republic", "A country where people elect leaders to make laws for them."],
+ ["rule of law", "Everyone, including leaders, must follow the law."],
+ ["separation of powers", "Government power is divided among three branches."],
+ ["checks and balances", "Each branch can limit the others so no branch becomes too powerful."],
+ ["branch", "One of the three parts of the federal government."],
+ ["legislative branch", "Congress — the branch that makes laws."],
+ ["executive branch", "The President, Vice President and Cabinet — the branch that carries out laws."],
+ ["judicial branch", "The courts — the branch that explains laws and decides cases."],
+ ["House of Representatives", "Part of Congress. 435 voting members; the number per state depends on population."],
+ ["Senate", "Part of Congress. 100 senators, two from each state."],
+ ["federal", "Belonging to the national government, not a state government."],
+ ["federalism", "Power is shared between the national government and the state governments."],
+ ["veto", "The President's power to reject a bill passed by Congress."],
+ ["bill", "A proposed law that Congress votes on."],
+ ["Cabinet", "Top advisers to the President who lead the executive departments."],
+ ["Supreme Court", "The highest court in the United States."],
+ ["Chief Justice", "The head of the Supreme Court."],
+ ["justice", "A judge on the Supreme Court. There are nine."],
+ ["governor", "The head of a state's government."],
+ ["term", "The fixed number of years an elected official serves."],
+ ["ratify", "To formally approve, as states did with the Constitution."],
+ ["colony / colonies", "An area ruled by another country. The 13 colonies were ruled by Britain."],
+ ["colonist", "A person who lived in the colonies."],
+ ["independence", "Freedom from control by another country."],
+ ["American Revolution", "The war (1775–1783) in which the colonies won independence from Britain."],
+ ["Founding Fathers", "Leaders who helped create the United States and the Constitution."],
+ ["Federalist Papers", "Essays written to convince people to support the Constitution."],
+ ["inalienable rights", "Rights that cannot be taken away, such as life, liberty and the pursuit of happiness."],
+ ["liberty", "Freedom."],
+ ["pursuit of happiness", "The right to try to live a good, happy life in your own way."],
+ ["slavery", "Owning people and forcing them to work without pay. It ended in the U.S. in 1865."],
+ ["Emancipation Proclamation", "Lincoln's 1863 order that freed enslaved people in the Confederate states."],
+ ["Union / Confederacy", "In the Civil War, the Union was the North and the Confederacy was the South."],
+ ["civil rights", "Equal rights and fair treatment under the law for everyone."],
+ ["civil rights movement", "The movement in the 1950s–60s to end racial discrimination."],
+ ["suffrage", "The right to vote."],
+ ["territory", "Land that belongs to the U.S. but is not a state, such as Puerto Rico."],
+ ["Louisiana Purchase", "Land the U.S. bought from France in 1803. It doubled the size of the country."],
+ ["Great Depression", "The worst economic crisis in U.S. history, in the 1930s."],
+ ["Cold War", "Tension between the U.S. and the Soviet Union after World War II."],
+ ["communism", "A system where the government controls property and the economy. The U.S. opposed it in the Cold War."],
+ ["market economy", "An economic system where people and businesses decide what to make and buy. Also called capitalism."],
+ ["jury", "A group of citizens who listen to a court case and decide the outcome."],
+ ["national anthem", "The country's official song: \"The Star-Spangled Banner.\""],
+ ["Pledge of Allegiance", "A promise of loyalty to the flag and the United States."],
+ ["Statue of Liberty", "Famous statue in New York Harbor; a symbol of freedom."]
 ]
 }
 ;
@@ -852,7 +1029,66 @@ function renderTerms(){
 $("#termSearch").oninput = renderTerms;
 $("#tab-talk").addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) speakAt(b.dataset.say, 0.9); });
 
+/* ---------- Vocabulary & meanings ---------- */
+const VSETS = {
+  english: { label:"English test words", items: VOCAB.english.map(([w,l,m,x]) => ({ w, l, m, x })) },
+  civics:  { label:"Civics words", items: VOCAB.civics.map(([w,m]) => ({ w, m })) },
+  talk:    { label:"Interview words", items: TALK.terms.map(([w,m]) => ({ w, m })) }
+};
+let vSet = "english", vQuiz = false, vqDeck = [], vqi = 0;
+const vKnown = new Set(store.get("vknown", []));
+const vKey = it => vSet + ":" + it.w;
+function vItems(){
+  const q = ($("#vSearch").value || "").trim().toLowerCase();
+  return VSETS[vSet].items.filter(it => !q || (it.w + " " + it.m + " " + (it.x||"")).toLowerCase().includes(q));
+}
+function vProgress(){
+  const all = VSETS[vSet].items, k = all.filter(it => vKnown.has(vKey(it))).length;
+  $("#vCount").textContent = `${k} of ${all.length} known`; $("#vBar").style.width = (100*k/all.length) + "%";
+}
+function renderVocab(){
+  $("#vSets").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.s === vSet));
+  $("#vQuizBtn").setAttribute("aria-pressed", vQuiz);
+  $("#vList").classList.toggle("hidden", vQuiz); $("#vQuiz").classList.toggle("hidden", !vQuiz);
+  vProgress();
+  if (vQuiz) return;
+  const tag = l => l ? (l.includes("R") ? '<span class="lt">R</span>' : "") + (l.includes("W") ? '<span class="lt">W</span>' : "") : "";
+  $("#vList").innerHTML = vItems().map(it => { const k = vKnown.has(vKey(it));
+    return `<div class="vrow${k ? " known" : ""}" data-w="${esc(it.w)}"><div><span class="vw">${esc(it.w)}</span>${tag(it.l)}
+      <span class="vm">${esc(it.m)}</span>${it.x ? `<span class="vx">“${esc(it.x)}”</span>` : ""}</div>
+      <div class="vb"><button class="btn" data-a="say" aria-label="Listen">🔊</button><button class="btn" data-a="know" aria-pressed="${k}">${k ? "✓" : "Know it"}</button></div></div>`; }).join("")
+    || `<p style="color:var(--muted)">No words match.</p>`;
+}
+$("#vList").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const w = b.closest(".vrow").dataset.w, it = VSETS[vSet].items.find(i => i.w === w);
+  if (b.dataset.a === "say") speakAt(it.w.replace(/\//g, ", ") + ". " + it.m + (it.x ? " For example: " + it.x : ""), 0.9);
+  else { const k = vKey(it); vKnown.has(k) ? vKnown.delete(k) : vKnown.add(k); store.set("vknown", [...vKnown]); renderVocab(); }
+});
+function vqStart(){ const its = vItems(); vqDeck = shuffle(its.filter(it => !vKnown.has(vKey(it)))).concat(shuffle(its.filter(it => vKnown.has(vKey(it))))); vqi = 0; vqShowCard(); }
+function vqShowCard(){
+  const it = vqDeck[vqi % Math.max(1, vqDeck.length)];
+  ["#vqAns","#vqGot","#vqMiss"].forEach(s => $(s).classList.add("hidden")); $("#vqShow").classList.remove("hidden");
+  if (!it) { $("#vqMeaning").textContent = "No words to quiz — clear the search box."; return; }
+  $("#vqKicker").textContent = `What word means this? · ${vqi % vqDeck.length + 1} of ${vqDeck.length}`;
+  $("#vqMeaning").textContent = it.m;
+}
+$("#vqShow").onclick = () => { const it = vqDeck[vqi % vqDeck.length]; if (!it) return;
+  $("#vqAns").innerHTML = `<b style="font-size:1.2rem">${esc(it.w)}</b>${it.x ? `<div style="color:var(--muted);font-style:italic">“${esc(it.x)}”</div>` : ""}`;
+  $("#vqAns").classList.remove("hidden"); $("#vqShow").classList.add("hidden"); $("#vqGot").classList.remove("hidden"); $("#vqMiss").classList.remove("hidden");
+  speakAt(it.w.replace(/\//g, ", "), 0.85); };
+$("#vqGot").onclick = () => { vKnown.add(vKey(vqDeck[vqi % vqDeck.length])); store.set("vknown", [...vKnown]); vqi++; vProgress(); vqShowCard(); };
+$("#vqMiss").onclick = () => { const it = vqDeck[vqi % vqDeck.length]; vKnown.delete(vKey(it)); store.set("vknown", [...vKnown]); vqDeck.splice(Math.min(vqDeck.length, vqi + 4), 0, it); vqi++; vProgress(); vqShowCard(); };
+function initVocab(){
+  $("#vSets").innerHTML = Object.entries(VSETS).map(([k,s]) => `<button class="chip" data-s="${k}">${s.label} (${s.items.length})</button>`).join("");
+  $("#vSets").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; vSet = b.dataset.s; renderVocab(); if (vQuiz) vqStart(); };
+  $("#vSearch").oninput = () => { renderVocab(); if (vQuiz) vqStart(); };
+  $("#vQuizBtn").onclick = () => { vQuiz = !vQuiz; renderVocab(); if (vQuiz) vqStart(); };
+  renderVocab();
+}
+
 function initExtra(){
+  initVocab();
   modes("#engModes", [["engRead","Reading"],["engWrite","Writing"],["engWords","Word lists"]]);
   modes("#talkModes", [["talkQ","Answer the officer"],["talkPhrases","Officer phrases"],["talkTerms","N-400 words"],["talkOath","Oath of Allegiance"]]);
   showRead(); showWrite(); renderWords(); showTalk(false); renderTalkStatic();
