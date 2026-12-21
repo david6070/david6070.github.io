@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Civics Coach — U.S. Citizenship Test Prep</title>
-<meta name="claude:search" content="A study site for the 2025 U.S. naturalization civics test with all 128 official USCIS questions and answers. Pick your state to see your senators, governor and capital, then study by list, flashcards or a timed-style practice interview read aloud. Includes the 65/20 starred set and a table of answers that change after elections. Also known as a citizenship test prep app or N-400 civics quiz.">
+<meta name="claude:search" content="A study site for the 2025 U.S. naturalization civics test with all 128 official USCIS questions and answers. Pick your state to see your senators, governor and capital, then study by list, flashcards or a timed-style practice interview read aloud. Includes the 65/20 starred set, a table of answers that change after elections, English reading and writing practice with the official vocabulary lists, interview speaking practice, N-400 vocabulary and the Oath of Allegiance. Also known as a citizenship test prep app or N-400 civics quiz.">
 <style>
 :root{
   --paper:#f7f4ee; --card:#fffdf9; --ink:#1b2438; --muted:#5d6577; --line:#e2dccf;
@@ -38,7 +38,7 @@ header.top .wrap{display:flex;align-items:center;gap:14px;padding-top:18px;paddi
 .banner.warn{background:var(--gold-soft);color:#5b4508;border:1px solid #ecdcae}
 .banner.info{background:var(--navy-soft);color:var(--navy);border:1px solid #d3dcec}
 
-nav.tabs{display:flex;gap:6px;margin:16px 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 14px}
 nav.tabs button{border:1px solid var(--line);background:var(--card);padding:9px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;font-weight:500}
 nav.tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 
@@ -122,6 +122,22 @@ table.live .sub{font-weight:400;color:var(--muted);font-size:.84rem;display:bloc
 .prose{max-width:720px}
 .prose h3{font-family:var(--serif);margin:22px 0 6px}
 footer{color:var(--muted);font-size:.82rem;padding:30px 0 40px;border-top:1px solid var(--line);margin-top:30px}
+.wordcat{margin:14px 0}
+.wordcat h4{margin:0 0 6px;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.word{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.95rem}
+.word:hover{border-color:var(--navy)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.cols>div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.cols h3{font-family:var(--serif);margin:0 0 4px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start}
+.term b{display:block}
+.term span{color:var(--muted);font-size:.93rem}
+.term button{margin-left:auto;flex:none}
+.diff .ok{color:var(--green);font-weight:600}
+.diff .bad{color:var(--red);font-weight:700;text-decoration:underline}
+.diff .miss{color:var(--red);font-weight:700}
+.oathbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;font-family:var(--serif);font-size:1.05rem;line-height:1.7}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:600px){
@@ -140,7 +156,7 @@ footer{color:var(--muted);font-size:.82rem;padding:30px 0 40px;border-top:1px so
     </div>
     <div class="brand">
       <h1>Civics Coach</h1>
-      <p>U.S. naturalization civics test · 2025 version · 128 questions</p>
+      <p>U.S. citizenship interview prep · civics (2025 version), English and interview</p>
     </div>
     <div class="verified" id="verified"></div>
   </div>
@@ -173,7 +189,9 @@ footer{color:var(--muted);font-size:.82rem;padding:30px 0 40px;border-top:1px so
     <button role="tab" data-tab="cards" aria-selected="false">Flashcards</button>
     <button role="tab" data-tab="interview" aria-selected="false">Practice interview</button>
     <button role="tab" data-tab="live" aria-selected="false">Answers that change</button>
-    <button role="tab" data-tab="about" aria-selected="false">How the test works</button>
+    <button role="tab" data-tab="english" aria-selected="false">English test</button>
+    <button role="tab" data-tab="talk" aria-selected="false">Interview &amp; oath</button>
+    <button role="tab" data-tab="about" aria-selected="false">How the day works</button>
   </nav>
 
   <!-- STUDY -->
@@ -247,9 +265,91 @@ footer{color:var(--muted);font-size:.82rem;padding:30px 0 40px;border-top:1px so
     </div>
   </section>
 
+  <!-- ENGLISH -->
+  <section id="tab-english" role="tabpanel" class="hidden">
+    <div class="prose">
+      <p>The English test has three parts. <b>Speaking</b> is judged from your answers during the whole interview (practice it in the next tab). For <b>reading</b> you read aloud 1 of up to 3 sentences correctly. For <b>writing</b> you write 1 of up to 3 sentences the officer says. Every word in those sentences comes from the two official USCIS word lists (see <b>Word lists</b>).</p>
+    </div>
+    <div class="toolbar" id="engModes"></div>
+
+    <div class="panel" id="engRead">
+      <h2>Reading practice</h2>
+      <p style="color:var(--muted);font-size:.92rem;margin-top:0">Read the sentence <b>out loud</b>, then press Listen to check how it sounds. Small accent differences are fine — officers can't fail you for an accent.</p>
+      <div class="iq" id="readSent" style="font-size:1.6rem"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="readListen">🔊 Listen</button>
+        <button class="btn good" id="readGot">I read it well</button>
+        <button class="btn bad" id="readMiss">I struggled</button>
+        <button class="btn primary" id="readNext">Next sentence →</button>
+      </div>
+      <p id="readStat" style="color:var(--muted);font-size:.86rem;margin-bottom:0"></p>
+    </div>
+
+    <div class="panel hidden" id="engWrite">
+      <h2>Writing practice (dictation)</h2>
+      <p style="color:var(--muted);font-size:.92rem;margin-top:0">Press <b>Play sentence</b>, then type exactly what you hear. On test day you write with a stylus on a tablet — practising on paper too is a good idea.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn primary" id="writePlay">🔊 Play sentence</button>
+        <button class="btn" id="writeSlow">🐢 Play slowly</button>
+      </div>
+      <input type="text" id="writeIn" autocomplete="off" spellcheck="false" placeholder="Type the sentence here" style="width:100%;padding:12px;font-size:1.1rem;border:1px solid var(--line);border-radius:10px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn good" id="writeCheck">Check</button>
+        <button class="btn" id="writeNext">Next sentence →</button>
+      </div>
+      <div id="writeResult" class="reveal hidden" style="margin-top:14px;margin-bottom:0"></div>
+      <p id="writeStat" style="color:var(--muted);font-size:.86rem;margin-bottom:0"></p>
+    </div>
+
+    <div id="engWords" class="hidden">
+      <p class="prose" style="color:var(--muted);font-size:.92rem">Tap any word to hear it. These are the official lists — the test sentences use only these words.</p>
+      <div id="wordLists"></div>
+    </div>
+  </section>
+
+  <!-- INTERVIEW & OATH -->
+  <section id="tab-talk" role="tabpanel" class="hidden">
+    <div class="prose">
+      <p>Your speaking test <b>is</b> the interview. The officer goes through your Form N-400 with you and listens to how well you understand and answer. Practise hearing the questions and answering out loud in full sentences. <b>Always answer truthfully</b> — the right answers here are the ones on your own application.</p>
+    </div>
+    <div class="toolbar" id="talkModes"></div>
+
+    <div class="panel" id="talkQ">
+      <h2>Answer the officer</h2>
+      <p style="color:var(--muted);font-size:.92rem;margin-top:0">Listen, then answer out loud with your real information. If you don't understand, practise saying: <i>"Could you please repeat that?"</i> or <i>"Could you say it another way?"</i></p>
+      <label class="check" style="padding-top:0"><input type="checkbox" id="talkHide"><span>Hide the text (listening only — harder)</span></label>
+      <div class="iq" id="talkText"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="talkListen">🔊 Listen again</button>
+        <button class="btn" id="talkShow">Show text</button>
+        <button class="btn primary" id="talkNext">Next question →</button>
+      </div>
+      <p id="talkPos" style="color:var(--muted);font-size:.86rem;margin-bottom:0"></p>
+    </div>
+
+    <div id="talkPhrases" class="hidden"></div>
+    <div id="talkTerms" class="hidden">
+      <div class="toolbar"><input type="search" id="termSearch" placeholder="Search words…" aria-label="Search words"></div>
+      <div id="termList"></div>
+    </div>
+    <div id="talkOath" class="hidden prose"></div>
+  </section>
+
   <!-- ABOUT -->
   <section id="tab-about" role="tabpanel" class="hidden">
     <div class="prose">
+      <h3>What happens at the interview</h3>
+      <ol>
+        <li><b>Check-in and oath to tell the truth.</b> You show your interview notice and ID, then raise your right hand and promise to tell the truth.</li>
+        <li><b>Review of your N-400.</b> The officer asks about your application — your background, travel, family, work, taxes and the yes/no questions. This conversation is your <b>speaking test</b>.</li>
+        <li><b>Reading test.</b> Read 1 of up to 3 sentences out loud correctly.</li>
+        <li><b>Writing test.</b> Write 1 of up to 3 sentences correctly.</li>
+        <li><b>Civics test.</b> Up to 20 spoken questions; 12 correct to pass (65/20: 6 of 10).</li>
+        <li><b>Result.</b> You may get a decision that day. If approved, you later take the Oath of Allegiance at a ceremony and become a citizen.</li>
+      </ol>
+      <p>The order can vary by officer. If you fail any part, you usually get a second chance at that part within about 60–90 days.</p>
+      <h3>What to bring</h3>
+      <p>Bring everything your interview notice lists. That usually includes the notice itself, your green card, a government photo ID, and your passports and travel documents. Your notice is the authority — check it carefully.</p>
       <h3>Which test will you take?</h3>
       <p>The version depends on the day you <b>file Form N-400</b>, not the day of your interview. If you file on or after <b>October 20, 2025</b>, you take the 2025 test this site covers. If you filed before that date, you take the older 2008 test (100 questions, 6 of 10 to pass).</p>
       <h3>How the 2025 civics test works</h3>
@@ -295,6 +395,90 @@ const DATA = {
   states: [{"ab": "AL", "name": "Alabama", "capital": "Montgomery", "gov": "Kay Ivey", "sen": ["Tommy Tuberville", "Katie Britt"], "senNext": ["Barry Moore", "Katie Britt"], "govNext": "Tommy Tuberville", "govNextDate": ""}, {"ab": "AK", "name": "Alaska", "capital": "Juneau", "gov": "Jonathan Kreiss-Tomkins", "sen": ["Lisa Murkowski", "Dan Sullivan"], "senNext": ["Lisa Murkowski", "Mary Peltola"]}, {"ab": "AZ", "name": "Arizona", "capital": "Phoenix", "gov": "Katie Hobbs", "sen": ["Ruben Gallego", "Mark Kelly"]}, {"ab": "AR", "name": "Arkansas", "capital": "Little Rock", "gov": "Sarah Huckabee Sanders", "sen": ["John Boozman", "Tom Cotton"]}, {"ab": "CA", "name": "California", "capital": "Sacramento", "gov": "Gavin Newsom", "sen": ["Adam Schiff", "Alex Padilla"], "govNext": "Xavier Becerra", "govNextDate": ""}, {"ab": "CO", "name": "Colorado", "capital": "Denver", "gov": "Jared Polis", "sen": ["Michael Bennet", "John Hickenlooper"], "govNext": "Phil Weiser", "govNextDate": ""}, {"ab": "CT", "name": "Connecticut", "capital": "Hartford", "gov": "Ned Lamont", "sen": ["Richard Blumenthal", "Chris Murphy"]}, {"ab": "DE", "name": "Delaware", "capital": "Dover", "gov": "Matt Meyer", "sen": ["Chris Coons", "Lisa Blunt Rochester"]}, {"ab": "FL", "name": "Florida", "capital": "Tallahassee", "gov": "Ron DeSantis", "sen": ["Rick Scott", "Ashley Moody"], "govNext": "Byron Donalds", "govNextDate": ""}, {"ab": "GA", "name": "Georgia", "capital": "Atlanta", "gov": "Brian Kemp", "sen": ["Jon Ossoff", "Raphael Warnock"], "govNext": "Keisha Lance Bottoms", "govNextDate": ""}, {"ab": "HI", "name": "Hawaii", "capital": "Honolulu", "gov": "Josh Green", "sen": ["Mazie Hirono", "Brian Schatz"]}, {"ab": "ID", "name": "Idaho", "capital": "Boise", "gov": "Brad Little", "sen": ["Jim Risch", "Mike Crapo"]}, {"ab": "IL", "name": "Illinois", "capital": "Springfield", "gov": "JB Pritzker", "sen": ["Dick Durbin", "Tammy Duckworth"], "senNext": ["Juliana Stratton", "Tammy Duckworth"]}, {"ab": "IN", "name": "Indiana", "capital": "Indianapolis", "gov": "Mike Braun", "sen": ["Todd Young", "Jim Banks"]}, {"ab": "IA", "name": "Iowa", "capital": "Des Moines", "gov": "Kim Reynolds", "sen": ["Chuck Grassley", "Joni Ernst"], "senNext": ["Chuck Grassley", "Josh Turek"], "govNext": "Rob Sand", "govNextDate": ""}, {"ab": "KS", "name": "Kansas", "capital": "Topeka", "gov": "Laura Kelly", "sen": ["Jerry Moran", "Roger Marshall"], "senNext": ["Jerry Moran", "Adam Hamilton"], "govNext": "Cindy Holscher", "govNextDate": ""}, {"ab": "KY", "name": "Kentucky", "capital": "Frankfort", "gov": "Andy Beshear", "sen": ["Mitch McConnell", "Rand Paul"], "senNext": ["Andy Barr", "Rand Paul"]}, {"ab": "LA", "name": "Louisiana", "capital": "Baton Rouge", "gov": "Jeff Landry", "sen": ["Bill Cassidy", "John Kennedy"], "senNext": ["Julia Letlow", "John Kennedy"]}, {"ab": "ME", "name": "Maine", "capital": "Augusta", "gov": "Janet Mills", "sen": ["Susan Collins", "Angus King"], "senNext": ["Troy Jackson", "Angus King"], "govNext": "Hannah Pingree", "govNextDate": ""}, {"ab": "MD", "name": "Maryland", "capital": "Annapolis", "gov": "Wes Moore", "sen": ["Chris Van Hollen", "Angela Alsobrooks"]}, {"ab": "MA", "name": "Massachusetts", "capital": "Boston", "gov": "Maura Healey", "sen": ["Ed Markey", "Elizabeth Warren"]}, {"ab": "MI", "name": "Michigan", "capital": "Lansing", "gov": "Gretchen Whitmer", "sen": ["Gary Peters", "Elissa Slotkin"], "senNext": ["Abdul El-Sayed", "Elissa Slotkin"], "govNext": "Jocelyn Benson", "govNextDate": ""}, {"ab": "MN", "name": "Minnesota", "capital": "Saint Paul", "gov": "Tim Walz", "sen": ["Amy Klobuchar", "Tina Smith"], "senNext": ["Amy Klobuchar", "Peggy Flanagan"], "govNext": "Amy Klobuchar", "govNextDate": ""}, {"ab": "MS", "name": "Mississippi", "capital": "Jackson", "gov": "Tate Reeves", "sen": ["Roger Wicker", "Cindy Hyde-Smith"], "senNext": ["Roger Wicker", "Scott Colom"]}, {"ab": "MO", "name": "Missouri", "capital": "Jefferson City", "gov": "Mike Kehoe", "sen": ["Josh Hawley", "Eric Schmitt"]}, {"ab": "MT", "name": "Montana", "capital": "Helena", "gov": "Greg Gianforte", "sen": ["Steve Daines", "Tim Sheehy"], "senNext": ["Kurt Alme", "Tim Sheehy"]}, {"ab": "NE", "name": "Nebraska", "capital": "Lincoln", "gov": "Jim Pillen", "sen": ["Deb Fischer", "Pete Ricketts"]}, {"ab": "NV", "name": "Nevada", "capital": "Carson City", "gov": "Joe Lombardo", "sen": ["Catherine Cortez Masto", "Jacky Rosen"], "govNext": "Aaron Ford", "govNextDate": ""}, {"ab": "NH", "name": "New Hampshire", "capital": "Concord", "gov": "Kelly Ayotte", "sen": ["Jeanne Shaheen", "Maggie Hassan"], "senNext": ["Chris Pappas", "Maggie Hassan"]}, {"ab": "NJ", "name": "New Jersey", "capital": "Trenton", "gov": "Mikie Sherrill", "sen": ["Cory Booker", "Andy Kim"]}, {"ab": "NM", "name": "New Mexico", "capital": "Santa Fe", "gov": "Michelle Lujan Grisham", "sen": ["Martin Heinrich", "Ben Ray Luján"], "govNext": "Deb Haaland", "govNextDate": ""}, {"ab": "NY", "name": "New York", "capital": "Albany", "gov": "Kathy Hochul", "sen": ["Kirsten Gillibrand", "Chuck Schumer"]}, {"ab": "NC", "name": "North Carolina", "capital": "Raleigh", "gov": "Josh Stein", "sen": ["Thom Tillis", "Ted Budd"], "senNext": ["Roy Cooper", "Ted Budd"]}, {"ab": "ND", "name": "North Dakota", "capital": "Bismarck", "gov": "Kelly Armstrong", "sen": ["John Hoeven", "Kevin Cramer"]}, {"ab": "OH", "name": "Ohio", "capital": "Columbus", "gov": "Mike DeWine", "sen": ["Bernie Moreno", "Sherrod Brown"], "govNext": "Amy Acton", "govNextDate": ""}, {"ab": "OK", "name": "Oklahoma", "capital": "Oklahoma City", "gov": "Kevin Stitt", "sen": ["James Lankford", "Kevin Hern"], "govNext": "Mike Mazzei", "govNextDate": ""}, {"ab": "OR", "name": "Oregon", "capital": "Salem", "gov": "Tina Kotek", "sen": ["Jeff Merkley", "Ron Wyden"]}, {"ab": "PA", "name": "Pennsylvania", "capital": "Harrisburg", "gov": "Josh Shapiro", "sen": ["John Fetterman", "David McCormick"]}, {"ab": "RI", "name": "Rhode Island", "capital": "Providence", "gov": "Dan McKee", "sen": ["Sheldon Whitehouse", "Jack Reed"], "govNext": "Helena Foulkes", "govNextDate": ""}, {"ab": "SC", "name": "South Carolina", "capital": "Columbia", "gov": "Henry McMaster", "sen": ["Tim Scott", "Darline Graham"], "senNext": ["Tim Scott", "Annie Andrews"], "govNext": "Alan Wilson", "govNextDate": ""}, {"ab": "SD", "name": "South Dakota", "capital": "Pierre", "gov": "Larry Rhoden", "sen": ["John Thune", "Mike Rounds"]}, {"ab": "TN", "name": "Tennessee", "capital": "Nashville", "gov": "Bill Lee", "sen": ["Marsha Blackburn", "Bill Hagerty"], "govNext": "Marsha Blackburn", "govNextDate": ""}, {"ab": "TX", "name": "Texas", "capital": "Austin", "gov": "Greg Abbott", "sen": ["John Cornyn", "Ted Cruz"], "senNext": ["James Talarico", "Ted Cruz"], "govNext": "Gina Hinojosa", "govNextDate": "2027-01-19"}, {"ab": "UT", "name": "Utah", "capital": "Salt Lake City", "gov": "Spencer Cox", "sen": ["Mike Lee", "John Curtis"]}, {"ab": "VT", "name": "Vermont", "capital": "Montpelier", "gov": "Phil Scott", "sen": ["Bernie Sanders", "Peter Welch"]}, {"ab": "VA", "name": "Virginia", "capital": "Richmond", "gov": "Abigail Spanberger", "sen": ["Mark Warner", "Tim Kaine"]}, {"ab": "WA", "name": "Washington", "capital": "Olympia", "gov": "Bob Ferguson", "sen": ["Maria Cantwell", "Patty Murray"]}, {"ab": "WV", "name": "West Virginia", "capital": "Charleston", "gov": "Patrick Morrisey", "sen": ["Shelley Moore Capito", "Jim Justice"]}, {"ab": "WI", "name": "Wisconsin", "capital": "Madison", "gov": "Tony Evers", "sen": ["Tammy Baldwin", "Ron Johnson"], "govNext": "David Crowley", "govNextDate": ""}, {"ab": "WY", "name": "Wyoming", "capital": "Cheyenne", "gov": "Mark Gordon", "sen": ["John Barrasso", "Cynthia Lummis"], "senNext": ["John Barrasso", "Harriet Hageman"], "govNext": "Eric Barlow", "govNextDate": ""}]
 };
 const QUESTIONS = [{"n": 1, "sec": "American Government", "sub": "Principles of American Government", "q": "What is the form of government of the United States?", "a": ["Republic", "Constitution-based federal republic", "Representative democracy"], "star": false}, {"n": 2, "sec": "American Government", "sub": "Principles of American Government", "q": "What is the supreme law of the land?", "a": ["(U.S.) Constitution"], "star": true}, {"n": 3, "sec": "American Government", "sub": "Principles of American Government", "q": "Name one thing the U.S. Constitution does.", "a": ["Forms the government", "Defines powers of government", "Defines the parts of government", "Protects the rights of the people"], "star": false}, {"n": 4, "sec": "American Government", "sub": "Principles of American Government", "q": "The U.S. Constitution starts with the words “We the People.” What does “We the People” mean?", "a": ["Self-government", "Popular sovereignty", "Consent of the governed", "People should govern themselves", "(Example of) social contract"], "star": false}, {"n": 5, "sec": "American Government", "sub": "Principles of American Government", "q": "How are changes made to the U.S. Constitution?", "a": ["Amendments", "The amendment process"], "star": false}, {"n": 6, "sec": "American Government", "sub": "Principles of American Government", "q": "What does the Bill of Rights protect?", "a": ["(The basic) rights of Americans", "(The basic) rights of people living in the United States"], "star": false}, {"n": 7, "sec": "American Government", "sub": "Principles of American Government", "q": "How many amendments does the U.S. Constitution have?", "a": ["Twenty-seven (27)"], "star": true}, {"n": 8, "sec": "American Government", "sub": "Principles of American Government", "q": "Why is the Declaration of Independence important?", "a": ["It says America is free from British control.", "It says all people are created equal.", "It identifies inherent rights.", "It identifies individual freedoms."], "star": false}, {"n": 9, "sec": "American Government", "sub": "Principles of American Government", "q": "What founding document said the American colonies were free from Britain?", "a": ["Declaration of Independence"], "star": false}, {"n": 10, "sec": "American Government", "sub": "Principles of American Government", "q": "Name two important ideas from the Declaration of Independence and the U.S. Constitution.", "a": ["Equality", "Liberty", "Social contract", "Natural rights", "Limited government", "Self-government"], "star": false}, {"n": 11, "sec": "American Government", "sub": "Principles of American Government", "q": "The words “Life, Liberty, and the pursuit of Happiness” are in what founding document?", "a": ["Declaration of Independence"], "star": false}, {"n": 12, "sec": "American Government", "sub": "Principles of American Government", "q": "What is the economic system of the United States?", "a": ["Capitalism", "Free market economy"], "star": true}, {"n": 13, "sec": "American Government", "sub": "Principles of American Government", "q": "What is the rule of law?", "a": ["Everyone must follow the law.", "Leaders must obey the law.", "Government must obey the law.", "No one is above the law."], "star": false}, {"n": 14, "sec": "American Government", "sub": "Principles of American Government", "q": "Many documents influenced the U.S. Constitution. Name one.", "a": ["Declaration of Independence", "Articles of Confederation", "Federalist Papers", "Anti-Federalist Papers", "Virginia Declaration of Rights", "Fundamental Orders of Connecticut", "Mayflower Compact", "Iroquois Great Law of Peace"], "star": false}, {"n": 15, "sec": "American Government", "sub": "Principles of American Government", "q": "There are three branches of government. Why?", "a": ["So one part does not become too powerful", "Checks and balances", "Separation of powers"], "star": false}, {"n": 16, "sec": "American Government", "sub": "System of Government", "q": "Name the three branches of government.", "a": ["Legislative, executive, and judicial", "Congress, president, and the courts"], "star": false}, {"n": 17, "sec": "American Government", "sub": "System of Government", "q": "The President of the United States is in charge of which branch of government?", "a": ["Executive branch"], "star": false}, {"n": 18, "sec": "American Government", "sub": "System of Government", "q": "What part of the federal government writes laws?", "a": ["(U.S.) Congress", "(U.S. or national) legislature", "Legislative branch"], "star": false}, {"n": 19, "sec": "American Government", "sub": "System of Government", "q": "What are the two parts of the U.S. Congress?", "a": ["Senate and House (of Representatives)"], "star": false}, {"n": 20, "sec": "American Government", "sub": "System of Government", "q": "Name one power of the U.S. Congress.", "a": ["Writes laws", "Declares war", "Makes the federal budget"], "star": true}, {"n": 21, "sec": "American Government", "sub": "System of Government", "q": "How many U.S. senators are there?", "a": ["One hundred (100)"], "star": false}, {"n": 22, "sec": "American Government", "sub": "System of Government", "q": "How long is a term for a U.S. senator?", "a": ["Six (6) years"], "star": false}, {"n": 23, "sec": "American Government", "sub": "System of Government", "q": "Who is one of your state’s U.S. senators now?", "a": ["Answers will vary. [District of Columbia residents and residents of U.S. territories should answer that D.C. (or the territory where the applicant lives) has no U.S. senators.]"], "star": false}, {"n": 24, "sec": "American Government", "sub": "System of Government", "q": "How many voting members are in the House of Representatives?", "a": ["Four hundred thirty-five (435)"], "star": false}, {"n": 25, "sec": "American Government", "sub": "System of Government", "q": "How long is a term for a member of the House of Representatives?", "a": ["Two (2) years"], "star": false}, {"n": 26, "sec": "American Government", "sub": "System of Government", "q": "Why do U.S. representatives serve shorter terms than U.S. senators?", "a": ["To more closely follow public opinion"], "star": false}, {"n": 27, "sec": "American Government", "sub": "System of Government", "q": "How many senators does each state have?", "a": ["Two (2)"], "star": false}, {"n": 28, "sec": "American Government", "sub": "System of Government", "q": "Why does each state have two senators?", "a": ["Equal representation (for small states)", "The Great Compromise (Connecticut Compromise)"], "star": false}, {"n": 29, "sec": "American Government", "sub": "System of Government", "q": "Name your U.S. representative.", "a": ["Answers will vary. [Residents of territories with nonvoting Delegates or Resident Commissioners may provide the name of that Delegate or Commissioner. Also acceptable is any statement that the territory has no (voting) representatives in Congress.]"], "star": false}, {"n": 30, "sec": "American Government", "sub": "System of Government", "q": "What is the name of the Speaker of the House of Representatives now?", "a": ["Visit uscis.gov/citizenship/testupdates for the name of the Speaker of the House of Representatives."], "star": true}, {"n": 31, "sec": "American Government", "sub": "System of Government", "q": "Who does a U.S. senator represent?", "a": ["Citizens of their state", "People of their state"], "star": false}, {"n": 32, "sec": "American Government", "sub": "System of Government", "q": "Who elects U.S. senators?", "a": ["Citizens from their state"], "star": false}, {"n": 33, "sec": "American Government", "sub": "System of Government", "q": "Who does a member of the House of Representatives represent?", "a": ["Citizens in their (congressional) district", "Citizens in their district", "People from their (congressional) district", "People in their district"], "star": false}, {"n": 34, "sec": "American Government", "sub": "System of Government", "q": "Who elects members of the House of Representatives?", "a": ["Citizens from their (congressional) district"], "star": false}, {"n": 35, "sec": "American Government", "sub": "System of Government", "q": "Some states have more representatives than other states. Why?", "a": ["(Because of) the state’s population", "(Because) they have more people", "(Because) some states have more people"], "star": false}, {"n": 36, "sec": "American Government", "sub": "System of Government", "q": "The President of the United States is elected for how many years?", "a": ["Four (4) years"], "star": true}, {"n": 37, "sec": "American Government", "sub": "System of Government", "q": "The President of the United States can serve only two terms. Why?", "a": ["(Because of) the 22nd Amendment", "To keep the president from becoming too powerful"], "star": false}, {"n": 38, "sec": "American Government", "sub": "System of Government", "q": "What is the name of the President of the United States now?", "a": ["Visit uscis.gov/citizenship/testupdates for the name of the President of the United States."], "star": true}, {"n": 39, "sec": "American Government", "sub": "System of Government", "q": "What is the name of the Vice President of the United States now?", "a": ["Visit uscis.gov/citizenship/testupdates for the name of the Vice President of the United States."], "star": true}, {"n": 40, "sec": "American Government", "sub": "System of Government", "q": "If the president can no longer serve, who becomes president?", "a": ["The Vice President (of the United States)"], "star": false}, {"n": 41, "sec": "American Government", "sub": "System of Government", "q": "Name one power of the president.", "a": ["Signs bills into law", "Vetoes bills", "Enforces laws", "Commander in Chief (of the military)", "Chief diplomat", "Appoints federal judges"], "star": false}, {"n": 42, "sec": "American Government", "sub": "System of Government", "q": "Who is Commander in Chief of the U.S. military?", "a": ["The President (of the United States)"], "star": false}, {"n": 43, "sec": "American Government", "sub": "System of Government", "q": "Who signs bills to become laws?", "a": ["The President (of the United States)"], "star": false}, {"n": 44, "sec": "American Government", "sub": "System of Government", "q": "Who vetoes bills?", "a": ["The President (of the United States)"], "star": true}, {"n": 45, "sec": "American Government", "sub": "System of Government", "q": "Who appoints federal judges?", "a": ["The President (of the United States)"], "star": false}, {"n": 46, "sec": "American Government", "sub": "System of Government", "q": "The executive branch has many parts. Name one.", "a": ["President (of the United States)", "Cabinet", "Federal departments and agencies"], "star": false}, {"n": 47, "sec": "American Government", "sub": "System of Government", "q": "What does the President’s Cabinet do?", "a": ["Advises the President (of the United States)"], "star": false}, {"n": 48, "sec": "American Government", "sub": "System of Government", "q": "What are two Cabinet-level positions?", "a": ["Attorney General", "Secretary of Agriculture", "Secretary of Commerce", "Secretary of Education", "Secretary of Energy", "Secretary of Health and Human Services", "Secretary of Homeland Security", "Secretary of Housing and Urban Development", "Secretary of the Interior", "Secretary of Labor", "Secretary of State", "Secretary of Transportation", "Secretary of the Treasury", "Secretary of Veterans Affairs", "Secretary of War (Defense)", "Vice-President", "Administrator of the Environmental Protection Agency", "Administrator of the Small Business Administration", "Director of the Central Intelligence Agency", "Director of the Office of Management and Budget", "Director of National Intelligence", "United States Trade Representative"], "star": false}, {"n": 49, "sec": "American Government", "sub": "System of Government", "q": "Why is the Electoral College important?", "a": ["It decides who is elected president.", "It provides a compromise between the popular election of the president and congressional selection."], "star": false}, {"n": 50, "sec": "American Government", "sub": "System of Government", "q": "What is one part of the judicial branch?", "a": ["Supreme Court", "Federal Courts"], "star": false}, {"n": 51, "sec": "American Government", "sub": "System of Government", "q": "What does the judicial branch do?", "a": ["Reviews laws", "Explains laws", "Resolves disputes (disagreements) about the law", "Decides if a law goes against the (U.S.) Constitution"], "star": false}, {"n": 52, "sec": "American Government", "sub": "System of Government", "q": "What is the highest court in the United States?", "a": ["Supreme Court"], "star": true}, {"n": 53, "sec": "American Government", "sub": "System of Government", "q": "How many seats are on the Supreme Court?", "a": ["Nine (9)"], "star": false}, {"n": 54, "sec": "American Government", "sub": "System of Government", "q": "How many Supreme Court justices are usually needed to decide a case?", "a": ["Five (5)"], "star": false}, {"n": 55, "sec": "American Government", "sub": "System of Government", "q": "How long do Supreme Court justices serve?", "a": ["(For) life", "Lifetime appointment", "(Until) retirement"], "star": false}, {"n": 56, "sec": "American Government", "sub": "System of Government", "q": "Supreme Court justices serve for life. Why?", "a": ["To be independent (of politics)", "To limit outside (political) influence"], "star": false}, {"n": 57, "sec": "American Government", "sub": "System of Government", "q": "Who is the Chief Justice of the United States now?", "a": ["Visit uscis.gov/citizenship/testupdates for the name of the Chief Justice of the United States."], "star": false}, {"n": 58, "sec": "American Government", "sub": "System of Government", "q": "Name one power that is only for the federal government.", "a": ["Print paper money", "Mint coins", "Declare war", "Create an army", "Make treaties", "Set foreign policy"], "star": false}, {"n": 59, "sec": "American Government", "sub": "System of Government", "q": "Name one power that is only for the states.", "a": ["Provide schooling and education", "Provide protection (police)", "Provide safety (fire departments)", "Give a driver’s license", "Approve zoning and land use"], "star": false}, {"n": 60, "sec": "American Government", "sub": "System of Government", "q": "What is the purpose of the 10th Amendment?", "a": ["(It states that the) powers not given to the federal government belong to the states or to the people."], "star": false}, {"n": 61, "sec": "American Government", "sub": "System of Government", "q": "Who is the governor of your state now?", "a": ["Answers will vary. [District of Columbia residents should answer that D.C. does not have a governor.]"], "star": true}, {"n": 62, "sec": "American Government", "sub": "System of Government", "q": "What is the capital of your state?", "a": ["Answers will vary. [District of Columbia residents should answer that D.C. is not a state and does not have a capital. Residents of U.S. territories should name the capital of the territory.]"], "star": false}, {"n": 63, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "There are four amendments to the U.S. Constitution about who can vote. Describe one of them.", "a": ["Citizens eighteen (18) and older (can vote).", "You don’t have to pay (a poll tax) to vote.", "Any citizen can vote. (Women and men can vote.)", "A male citizen of any race (can vote)."], "star": false}, {"n": 64, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "Who can vote in federal elections, run for federal office, and serve on a jury in the United States?", "a": ["Citizens", "Citizens of the United States", "U.S. citizens"], "star": false}, {"n": 65, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "What are three rights of everyone living in the United States?", "a": ["Freedom of expression", "Freedom of speech", "Freedom of assembly", "Freedom to petition the government", "Freedom of religion", "The right to bear arms"], "star": false}, {"n": 66, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "What do we show loyalty to when we say the Pledge of Allegiance?", "a": ["The United States", "The flag"], "star": true}, {"n": 67, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "Name two promises that new citizens make in the Oath of Allegiance.", "a": ["Give up loyalty to other countries", "Defend the (U.S.) Constitution", "Obey the laws of the United States", "Serve in the military (if needed)", "Serve (help, do important work for) the nation (if needed)", "Be loyal to the United States"], "star": false}, {"n": 68, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "How can people become United States citizens?", "a": ["Be born in the United States, under the conditions set by the 14th Amendment", "Naturalize", "Derive citizenship (under conditions set by Congress)"], "star": false}, {"n": 69, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "What are two examples of civic participation in the United States?", "a": ["Vote", "Run for office", "Join a political party", "Help with a campaign", "Join a civic group", "Join a community group", "Give an elected official your opinion (on an issue)", "Contact elected officials", "Support or oppose an issue or policy", "Write to a newspaper"], "star": false}, {"n": 70, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "What is one way Americans can serve their country?", "a": ["Vote", "Pay taxes", "Obey the law", "Serve in the military", "Run for office", "Work for local, state, or federal government"], "star": false}, {"n": 71, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "Why is it important to pay federal taxes?", "a": ["Required by law", "All people pay to fund the federal government", "Required by the (U.S.) Constitution (16th Amendment)", "Civic duty"], "star": false}, {"n": 72, "sec": "American Government", "sub": "Rights and Responsibilities", "q": "It is important for all men age 18 through 25 to register for the Selective Service. Name one reason why.", "a": ["Required by law", "Civic duty", "Makes the draft fair, if needed"], "star": false}, {"n": 73, "sec": "American History", "sub": "Colonial Period and Independence", "q": "The colonists came to America for many reasons. Name one.", "a": ["Freedom", "Political liberty", "Religious freedom", "Economic opportunity", "Escape persecution"], "star": false}, {"n": 74, "sec": "American History", "sub": "Colonial Period and Independence", "q": "Who lived in America before the Europeans arrived?", "a": ["American Indians", "Native Americans"], "star": true}, {"n": 75, "sec": "American History", "sub": "Colonial Period and Independence", "q": "What group of people was taken and sold as slaves?", "a": ["Africans", "People from Africa"], "star": false}, {"n": 76, "sec": "American History", "sub": "Colonial Period and Independence", "q": "What war did the Americans fight to win independence from Britain?", "a": ["American Revolution", "The (American) Revolutionary War", "War for (American) Independence"], "star": false}, {"n": 77, "sec": "American History", "sub": "Colonial Period and Independence", "q": "Name one reason why the Americans declared independence from Britain.", "a": ["High taxes", "Taxation without representation", "British soldiers stayed in Americans’ houses (boarding, quartering)", "They did not have self-government", "Boston Massacre", "Boston Tea Party (Tea Act)", "Stamp Act", "Sugar Act", "Townshend Acts", "Intolerable (Coercive) Acts"], "star": false}, {"n": 78, "sec": "American History", "sub": "Colonial Period and Independence", "q": "Who wrote the Declaration of Independence?", "a": ["(Thomas) Jefferson"], "star": true}, {"n": 79, "sec": "American History", "sub": "Colonial Period and Independence", "q": "When was the Declaration of Independence adopted?", "a": ["July 4, 1776"], "star": false}, {"n": 80, "sec": "American History", "sub": "Colonial Period and Independence", "q": "The American Revolution had many important events. Name one.", "a": ["(Battle of) Bunker Hill", "Declaration of Independence", "Washington Crossing the Delaware (Battle of Trenton)", "(Battle of) Saratoga", "Valley Forge (Encampment)", "(Battle of) Yorktown (British surrender at Yorktown)"], "star": false}, {"n": 81, "sec": "American History", "sub": "Colonial Period and Independence", "q": "There were 13 original states. Name five.", "a": ["New Hampshire", "Massachusetts", "Rhode Island", "Connecticut", "New York", "New Jersey", "Pennsylvania", "Delaware", "Maryland", "Virginia", "North Carolina", "South Carolina", "Georgia"], "star": false}, {"n": 82, "sec": "American History", "sub": "Colonial Period and Independence", "q": "What founding document was written in 1787?", "a": ["(U.S.) Constitution"], "star": false}, {"n": 83, "sec": "American History", "sub": "Colonial Period and Independence", "q": "The Federalist Papers supported the passage of the U.S. Constitution. Name one of the writers.", "a": ["(James) Madison", "(Alexander) Hamilton", "(John) Jay", "Publius"], "star": false}, {"n": 84, "sec": "American History", "sub": "Colonial Period and Independence", "q": "Why were the Federalist Papers important?", "a": ["They helped people understand the (U.S.) Constitution.", "They supported passing the (U.S.) Constitution."], "star": false}, {"n": 85, "sec": "American History", "sub": "Colonial Period and Independence", "q": "Benjamin Franklin is famous for many things. Name one.", "a": ["Founded the first free public libraries", "First Postmaster General of the United States", "Helped write the Declaration of Independence", "Inventor", "U.S. diplomat"], "star": false}, {"n": 86, "sec": "American History", "sub": "Colonial Period and Independence", "q": "George Washington is famous for many things. Name one.", "a": ["“Father of Our Country”", "First president of the United States", "General of the Continental Army", "President of the Constitutional Convention"], "star": true}, {"n": 87, "sec": "American History", "sub": "Colonial Period and Independence", "q": "Thomas Jefferson is famous for many things. Name one.", "a": ["Writer of the Declaration of Independence", "Third president of the United States", "Doubled the size of the United States (Louisiana Purchase)", "First Secretary of State", "Founded the University of Virginia", "Writer of the Virginia Statute on Religious Freedom"], "star": false}, {"n": 88, "sec": "American History", "sub": "Colonial Period and Independence", "q": "James Madison is famous for many things. Name one.", "a": ["“Father of the Constitution”", "Fourth president of the United States", "President during the War of 1812", "One of the writers of the Federalist Papers"], "star": false}, {"n": 89, "sec": "American History", "sub": "Colonial Period and Independence", "q": "Alexander Hamilton is famous for many things. Name one.", "a": ["First Secretary of the Treasury", "One of the writers of the Federalist Papers", "Helped establish the First Bank of the United States", "Aide to General George Washington", "Member of the Continental Congress"], "star": false}, {"n": 90, "sec": "American History", "sub": "1800s", "q": "What territory did the United States buy from France in 1803?", "a": ["Louisiana Territory", "Louisiana"], "star": false}, {"n": 91, "sec": "American History", "sub": "1800s", "q": "Name one war fought by the United States in the 1800s.", "a": ["War of 1812", "Mexican-American War", "Civil War", "Spanish-American War"], "star": false}, {"n": 92, "sec": "American History", "sub": "1800s", "q": "Name the U.S. war between the North and the South.", "a": ["The Civil War"], "star": false}, {"n": 93, "sec": "American History", "sub": "1800s", "q": "The Civil War had many important events. Name one.", "a": ["(Battle of) Fort Sumter", "Emancipation Proclamation", "(Battle of) Vicksburg", "(Battle of) Gettysburg", "Sherman’s March", "(Surrender at) Appomattox", "(Battle of) Antietam/Sharpsburg", "Lincoln was assassinated."], "star": false}, {"n": 94, "sec": "American History", "sub": "1800s", "q": "Abraham Lincoln is famous for many things. Name one.", "a": ["Freed the slaves (Emancipation Proclamation)", "Saved (or preserved) the Union", "Led the United States during the Civil War", "16th president of the United States", "Delivered the Gettysburg Address"], "star": true}, {"n": 95, "sec": "American History", "sub": "1800s", "q": "What did the Emancipation Proclamation do?", "a": ["Freed the slaves", "Freed slaves in the Confederacy", "Freed slaves in the Confederate states", "Freed slaves in most Southern states"], "star": false}, {"n": 96, "sec": "American History", "sub": "1800s", "q": "What U.S. war ended slavery?", "a": ["The Civil War"], "star": false}, {"n": 97, "sec": "American History", "sub": "1800s", "q": "What amendment says all persons born or naturalized in the United States, and subject to the jurisdiction thereof, are U.S. citizens?", "a": ["14th Amendment"], "star": false}, {"n": 98, "sec": "American History", "sub": "1800s", "q": "When did all men get the right to vote?", "a": ["After the Civil War", "During Reconstruction", "(With the) 15th Amendment", "1870"], "star": false}, {"n": 99, "sec": "American History", "sub": "1800s", "q": "Name one leader of the women’s rights movement in the 1800s.", "a": ["Susan B. Anthony", "Elizabeth Cady Stanton", "Sojourner Truth", "Harriet Tubman", "Lucretia Mott", "Lucy Stone"], "star": false}, {"n": 100, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Name one war fought by the United States in the 1900s.", "a": ["World War I", "World War II", "Korean War", "Vietnam War", "(Persian) Gulf War"], "star": false}, {"n": 101, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Why did the United States enter World War I?", "a": ["Because Germany attacked U.S. (civilian) ships", "To support the Allied Powers (England, France, Italy, and Russia)", "To oppose the Central Powers (Germany, Austria-Hungary, the Ottoman Empire, and Bulgaria)"], "star": false}, {"n": 102, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "When did all women get the right to vote?", "a": ["1920", "After World War I", "(With the) 19th Amendment"], "star": false}, {"n": 103, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "What was the Great Depression?", "a": ["Longest economic recession in modern history"], "star": false}, {"n": 104, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "When did the Great Depression start?", "a": ["The Great Crash (1929)", "Stock market crash of 1929"], "star": false}, {"n": 105, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Who was president during the Great Depression and World War II?", "a": ["(Franklin) Roosevelt"], "star": false}, {"n": 106, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Why did the United States enter World War II?", "a": ["(Bombing of) Pearl Harbor", "Japanese attacked Pearl Harbor", "To support the Allied Powers (England, France, and Russia)", "To oppose the Axis Powers (Germany, Italy, and Japan)"], "star": false}, {"n": 107, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Dwight Eisenhower is famous for many things. Name one.", "a": ["General during World War II", "President at the end of (during) the Korean War", "34th president of the United States", "Signed the Federal-Aid Highway Act of 1956 (Created the Interstate System)"], "star": false}, {"n": 108, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Who was the United States’ main rival during the Cold War?", "a": ["Soviet Union", "USSR", "Russia"], "star": false}, {"n": 109, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "During the Cold War, what was one main concern of the United States?", "a": ["Communism", "Nuclear war"], "star": false}, {"n": 110, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Why did the United States enter the Korean War?", "a": ["To stop the spread of communism"], "star": false}, {"n": 111, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Why did the United States enter the Vietnam War?", "a": ["To stop the spread of communism"], "star": false}, {"n": 112, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "What did the civil rights movement do?", "a": ["Fought to end racial discrimination"], "star": false}, {"n": 113, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Martin Luther King, Jr. is famous for many things. Name one.", "a": ["Fought for civil rights", "Worked for equality for all Americans", "Worked to ensure that people would “not be judged by the color of their skin, but by the content of their character”"], "star": true}, {"n": 114, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Why did the United States enter the Persian Gulf War?", "a": ["To force the Iraqi military from Kuwait"], "star": false}, {"n": 115, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "What major event happened on September 11, 2001 in the United States?", "a": ["Terrorists attacked the United States", "Terrorists took over two planes and crashed them into the World Trade Center in New York City", "Terrorists took over a plane and crashed into the Pentagon in Arlington, Virginia", "Terrorists took over a plane originally aimed at Washington, D.C., and crashed in a field in Pennsylvania"], "star": true}, {"n": 116, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Name one U.S. military conflict after the September 11, 2001 attacks.", "a": ["(Global) War on Terror", "War in Afghanistan", "War in Iraq"], "star": false}, {"n": 117, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Name one American Indian tribe in the United States.", "a": ["Apache", "Blackfeet", "Cayuga", "Cherokee", "Cheyenne", "Chippewa", "Choctaw", "Creek", "Crow", "Hopi", "Huron", "Inupiat", "Lakota", "Mohawk", "Mohegan", "Navajo", "Oneida", "Onondaga", "Pueblo", "Seminole", "Seneca", "Shawnee", "Sioux", "Teton", "Tuscarora"], "star": false, "note": "For a complete list of tribes, please visit bia.gov."}, {"n": 118, "sec": "American History", "sub": "Recent American History and Other Important Historical Information", "q": "Name one example of an American innovation.", "a": ["Light bulb", "Automobile (cars, internal combustion engine)", "Skyscrapers", "Airplane", "Assembly line", "Landing on the moon", "Integrated circuit (IC)"], "star": false}, {"n": 119, "sec": "Symbols and Holidays", "sub": "Symbols", "q": "What is the capital of the United States?", "a": ["Washington, D.C."], "star": false}, {"n": 120, "sec": "Symbols and Holidays", "sub": "Symbols", "q": "Where is the Statue of Liberty?", "a": ["New York (Harbor)", "Liberty Island [Also acceptable are New Jersey, near New York City, and on the Hudson (River).]"], "star": false}, {"n": 121, "sec": "Symbols and Holidays", "sub": "Symbols", "q": "Why does the flag have 13 stripes?", "a": ["(Because there were) 13 original colonies", "(Because the stripes) represent the original colonies"], "star": true}, {"n": 122, "sec": "Symbols and Holidays", "sub": "Symbols", "q": "Why does the flag have 50 stars?", "a": ["(Because there is) one star for each state", "(Because) each star represents a state", "(Because there are) 50 states"], "star": false}, {"n": 123, "sec": "Symbols and Holidays", "sub": "Symbols", "q": "What is the name of the national anthem?", "a": ["The Star-Spangled Banner"], "star": false}, {"n": 124, "sec": "Symbols and Holidays", "sub": "Symbols", "q": "The Nation’s first motto was “E Pluribus Unum.” What does that mean?", "a": ["Out of many, one", "We all become one"], "star": false}, {"n": 125, "sec": "Symbols and Holidays", "sub": "Holidays", "q": "What is Independence Day?", "a": ["A holiday to celebrate U.S. independence (from Britain)", "The country’s birthday"], "star": false}, {"n": 126, "sec": "Symbols and Holidays", "sub": "Holidays", "q": "Name three national U.S. holidays.", "a": ["New Year’s Day", "Martin Luther King, Jr. Day", "Presidents Day (Washington’s Birthday)", "Memorial Day", "Juneteenth", "Independence Day", "Labor Day", "Columbus Day", "Veterans Day", "Thanksgiving Day", "Christmas Day"], "star": true}, {"n": 127, "sec": "Symbols and Holidays", "sub": "Holidays", "q": "What is Memorial Day?", "a": ["A holiday to honor soldiers who died in military service"], "star": false}, {"n": 128, "sec": "Symbols and Holidays", "sub": "Holidays", "q": "What is Veterans Day?", "a": ["A holiday to honor people in the (U.S.) military", "A holiday to honor people who have served (in the U.S. military)"], "star": false}];
+const ENGLISH = {"readVocab": {"People": ["Abraham Lincoln", "George Washington"], "Civics": ["American flag", "Bill of Rights", "capital", "citizen", "city", "Congress", "country", "Father of Our Country", "government", "President", "right", "Senators", "state/states", "White House"], "Places": ["America", "United States", "U.S."], "Holidays": ["Presidents' Day", "Memorial Day", "Flag Day", "Independence Day", "Labor Day", "Columbus Day", "Thanksgiving"], "Question words": ["How", "What", "When", "Where", "Who", "Why"], "Verbs": ["can", "come", "do/does", "elects", "have/has", "is/are/was/be", "lives/lived", "meet", "name", "pay", "vote", "want"], "Other (function)": ["a", "for", "here", "in", "of", "on", "the", "to", "we"], "Other (content)": ["colors", "dollar bill", "first", "largest", "many", "most", "north", "one", "people", "second", "south"]}, "writeVocab": {"People": ["Adams", "Lincoln", "Washington"], "Civics": ["American Indians", "capital", "citizens", "Civil War", "Congress", "Father of Our Country", "flag", "free", "freedom of speech", "President", "right", "Senators", "state/states", "White House"], "Places": ["Alaska", "California", "Canada", "Delaware", "Mexico", "New York City", "United States", "Washington", "Washington, D.C."], "Months": ["February", "May", "June", "July", "September", "October", "November"], "Holidays": ["Presidents' Day", "Memorial Day", "Flag Day", "Independence Day", "Labor Day", "Columbus Day", "Thanksgiving"], "Verbs": ["can", "come", "elect", "have/has", "is/was/be", "lives/lived", "meets", "pay", "vote", "want"], "Other (function)": ["and", "during", "for", "here", "in", "of", "on", "the", "to", "we"], "Other (content)": ["blue", "dollar bill", "fifty/50", "first", "largest", "most", "north", "one", "one hundred/100", "people", "red", "second", "south", "taxes", "white"]}, "readSent": ["Who was the first President?", "What is the capital of the United States?", "Who is the Father of Our Country?", "When is Labor Day?", "Who lives in the White House?", "Why do people come to America?", "What is the largest state?", "How many Senators do we have?", "What are the colors of the American flag?", "Who elects Congress?", "When is Thanksgiving?", "What country is north of the United States?", "Who was Abraham Lincoln?", "Who is on the dollar bill?", "Where is the White House?", "Why do people want to vote?", "Name one right in the Bill of Rights.", "When is Memorial Day?", "Who can vote?", "What state has the most people?", "Where do the Senators meet?", "When is Independence Day?", "What is the capital city of the U.S.?", "Who was George Washington?"], "writeSent": ["Washington was the first President.", "Washington is the Father of Our Country.", "Adams was the second President.", "Lincoln was President during the Civil War.", "The capital of the United States is Washington, D.C.", "The White House is in Washington, D.C.", "Alaska is the largest state.", "California has the most people.", "Canada is north of the United States.", "Mexico is south of the United States.", "Citizens have the right to vote.", "Citizens can vote.", "We have one hundred Senators.", "We have fifty states.", "The flag is red, white, and blue.", "Congress meets in Washington, D.C.", "Presidents' Day is in February.", "Memorial Day is in May.", "Flag Day is in June.", "Independence Day is in July.", "Labor Day is in September.", "Columbus Day is in October.", "Thanksgiving is in November.", "Citizens elect the President.", "People pay taxes.", "People want to be free.", "Citizens have freedom of speech.", "American Indians lived here first.", "Delaware was the first state.", "New York City was the first capital.", "Washington is on the dollar bill.", "People come here to be free."]};
+const TALK = {
+"phrases":[
+ ["Please come in and have a seat.","Enter the office and sit down."],
+ ["Please remain standing and raise your right hand.","Stand up and lift your right hand. The officer will put you under oath."],
+ ["Do you swear or affirm to tell the truth, the whole truth, and nothing but the truth?","Say \"Yes, I do.\" You promise everything you say is true."],
+ ["May I see your green card and your photo ID?","Hand over your Permanent Resident Card and a government ID."],
+ ["Do you have your passport and travel documents?","Show your passports, including old ones, if your notice asks for them."],
+ ["Do you understand?","Answer honestly. If you don't, say \"Could you please repeat that?\""],
+ ["Please spell your last name.","Say each letter of your family name."],
+ ["Let's go over your application.","The officer will check the answers on your Form N-400 with you."],
+ ["Has anything changed since you filed your application?","New address, job, marriage, child or trip since you applied? Tell the officer."],
+ ["Please read this sentence out loud.","This is the reading test."],
+ ["Please write the sentence I say.","This is the writing test. The officer reads a sentence and you write it."],
+ ["Please sign your name here.","Write your signature where the officer points."],
+ ["You will receive a notice in the mail.","USCIS will send you a letter about the next step, such as your oath ceremony."]
+],
+"questions":[
+ "What is your full name?",
+ "Have you ever used any other names?",
+ "What is your date of birth?",
+ "What is your current home address?",
+ "How long have you lived at that address?",
+ "Where did you live before that?",
+ "What is your marital status?",
+ "Do you have any children?",
+ "Where do you work, and what do you do?",
+ "How long have you worked there?",
+ "When did you become a permanent resident?",
+ "Since you became a permanent resident, have you traveled outside the United States?",
+ "How many trips have you taken, and how long was the longest one?",
+ "Have you ever claimed to be a U.S. citizen, in writing or any other way?",
+ "Have you ever registered to vote or voted in any federal, state or local election in the United States?",
+ "Do you owe any overdue federal, state or local taxes?",
+ "Have you filed your tax returns every year?",
+ "Do you support the Constitution and form of government of the United States?",
+ "Do you understand the full Oath of Allegiance to the United States?",
+ "Are you willing to take the full Oath of Allegiance?",
+ "If the law requires it, are you willing to bear arms on behalf of the United States?",
+ "If the law requires it, are you willing to perform noncombatant services in the U.S. armed forces?",
+ "If the law requires it, are you willing to perform work of national importance under civilian direction?"
+],
+"terms":[
+ ["Naturalization","The legal process by which a permanent resident becomes a U.S. citizen."],
+ ["Permanent resident","A person allowed to live and work in the U.S. permanently. The card is the \"green card.\""],
+ ["Applicant","The person applying. At your interview, that is you."],
+ ["Oath","A serious promise. You take one to tell the truth, and later the Oath of Allegiance."],
+ ["Swear / affirm","Two ways to make a promise. \"Affirm\" is for people who prefer not to swear."],
+ ["Allegiance","Loyalty to a country."],
+ ["Renounce","To give up something completely, such as loyalty to another country."],
+ ["Continuous residence","Living in the U.S. without long breaks. Long trips abroad can break it."],
+ ["Physical presence","The total number of days you were actually inside the U.S."],
+ ["Trip / absence","Time spent outside the U.S. The N-400 asks about trips longer than 24 hours."],
+ ["Good moral character","Living honestly and lawfully during the required period before you apply."],
+ ["Claim to be a U.S. citizen","To say or mark that you are a citizen when you are not, such as on a job form."],
+ ["Register to vote","To sign up to vote. Only U.S. citizens may register for federal elections."],
+ ["Overdue taxes","Taxes you owe that were not paid on time."],
+ ["Selective Service","The U.S. system that keeps a list of men aged 18 through 25 for a possible draft."],
+ ["Bear arms","To carry weapons to defend the country."],
+ ["Noncombatant service","Helping the military without fighting, for example as a medic or driver."],
+ ["Work of national importance","Important civilian work for the country, under government direction."],
+ ["Support the Constitution","To accept and follow the U.S. Constitution and system of government."],
+ ["Arrested / detained / cited","Held, stopped or given a ticket by police or another officer. The N-400 asks about these."],
+ ["Deported / removed","Ordered to leave the United States."],
+ ["Misrepresentation","Giving false or misleading information to the government."],
+ ["Terrorist organization","A group that uses violence against people to reach political goals."],
+ ["Persecute","To hurt or treat people badly because of their race, religion, nationality, group or opinions."],
+ ["Genocide","Trying to destroy a whole national, ethnic, racial or religious group."],
+ ["Totalitarian party","A political party that controls every part of life and allows no opposition."],
+ ["Title of nobility","An inherited title such as king, duke, or lord. You must give it up to become a citizen."],
+ ["Exemption / waiver","Permission to skip part of the test, for example because of age or a disability."]
+],
+"oath":"I hereby declare, on oath, that I absolutely and entirely renounce and abjure all allegiance and fidelity to any foreign prince, potentate, state, or sovereignty, of whom or which I have heretofore been a subject or citizen; that I will support and defend the Constitution and laws of the United States of America against all enemies, foreign and domestic; that I will bear true faith and allegiance to the same; that I will bear arms on behalf of the United States when required by the law; that I will perform noncombatant service in the Armed Forces of the United States when required by the law; that I will perform work of national importance under civilian direction when required by the law; and that I take this obligation freely, without any mental reservation or purpose of evasion; so help me God.",
+"oathPlain":[
+ ["I absolutely and entirely renounce and abjure all allegiance and fidelity to any foreign prince, potentate, state, or sovereignty…","I completely give up loyalty to any other country or ruler."],
+ ["I will support and defend the Constitution and laws of the United States of America against all enemies, foreign and domestic.","I will support and protect the U.S. Constitution and laws."],
+ ["I will bear true faith and allegiance to the same.","I will be loyal to the United States."],
+ ["I will bear arms on behalf of the United States when required by the law.","If the law requires it, I will serve in the military."],
+ ["I will perform noncombatant service in the Armed Forces… when required by the law.","If the law requires it, I will help the military in a non-fighting role."],
+ ["I will perform work of national importance under civilian direction when required by the law.","If the law requires it, I will do important civilian work for the country."],
+ ["I take this obligation freely, without any mental reservation or purpose of evasion; so help me God.","I make this promise freely and honestly. (\"So help me God\" is optional.)"]
+]
+}
+;
 
 /* ===================================================================== */
 const DC = { ab:"DC", name:"District of Columbia", special:true };
@@ -562,8 +746,120 @@ function renderLive(){
   $("#liveTable").innerHTML = `<thead><tr><th>#</th><th>Question</th><th>Your answer for ${esc(st.name)} · ${S.idate ? "on " + fmt(d) : "today"}</th></tr></thead><tbody>${rows}</tbody>`;
 }
 
+/* ---------- Mode switcher (chips that show one panel) ---------- */
+function modes(barSel, items, onShow){
+  let cur = items[0][0];
+  const bar = $(barSel);
+  const show = k => { cur = k;
+    bar.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.k === k));
+    items.forEach(([id]) => $("#" + id).classList.toggle("hidden", id !== k));
+    onShow && onShow(k); };
+  bar.innerHTML = items.map(([k,l]) => `<button class="chip" data-k="${k}">${l}</button>`).join("");
+  bar.onclick = e => { const b = e.target.closest(".chip"); if (b) show(b.dataset.k); };
+  show(cur);
+}
+function speakAt(text, rate){
+  try { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = rate;
+    const v = speechSynthesis.getVoices().find(v => v.lang === "en-US"); if (v) u.voice = v;
+    speechSynthesis.speak(u); } catch(e){}
+}
+const ENG = store.get("eng", { read:{ok:0,miss:0}, write:{ok:0,tries:0} });
+const saveEng = () => store.set("eng", ENG);
+
+/* ---------- Reading ---------- */
+let rOrder = shuffle(ENGLISH.readSent.slice()), ri = 0;
+function showRead(){ $("#readSent").textContent = rOrder[ri % rOrder.length];
+  $("#readStat").textContent = `Sentence ${ri % rOrder.length + 1} of ${rOrder.length} · Read well: ${ENG.read.ok} · Struggled: ${ENG.read.miss}`; }
+$("#readListen").onclick = () => speakAt(rOrder[ri % rOrder.length], 0.9);
+$("#readNext").onclick = () => { ri++; showRead(); };
+$("#readGot").onclick = () => { ENG.read.ok++; saveEng(); ri++; showRead(); };
+$("#readMiss").onclick = () => { ENG.read.miss++; saveEng(); speakAt(rOrder[ri % rOrder.length], 0.8); showRead(); };
+
+/* ---------- Writing (dictation) ---------- */
+let wOrder = shuffle(ENGLISH.writeSent.slice()), wi = 0;
+const cur = () => wOrder[wi % wOrder.length];
+const NUM = { "100":"one hundred", "50":"fifty" };
+function toks(s){
+  let x = " " + s.toLowerCase().replace(/[’‘]/g,"'") + " ";
+  for (const [d,w] of Object.entries(NUM)) x = x.replace(new RegExp("\\b" + d + "\\b","g"), w);
+  return x.replace(/d\.\s*c\./g,"dc").replace(/u\.\s*s\./g,"us").replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
+}
+function showWrite(){ $("#writeIn").value = ""; $("#writeResult").classList.add("hidden");
+  $("#writeStat").textContent = `Sentence ${wi % wOrder.length + 1} of ${wOrder.length} · Correct so far: ${ENG.write.ok} of ${ENG.write.tries}`; }
+$("#writePlay").onclick = () => { speakAt(cur(), 0.85); $("#writeIn").focus(); };
+$("#writeSlow").onclick = () => { speakAt(cur(), 0.55); $("#writeIn").focus(); };
+$("#writeNext").onclick = () => { wi++; showWrite(); };
+$("#writeIn").onkeydown = e => { if (e.key === "Enter") $("#writeCheck").click(); };
+$("#writeCheck").onclick = () => {
+  const want = toks(cur()), got = toks($("#writeIn").value);
+  if (!got.length) return;
+  const n = Math.max(want.length, got.length); let html = "", bad = 0;
+  for (let i = 0; i < n; i++) {
+    const w = want[i], g = got[i];
+    if (w === g) html += `<span class="ok">${esc(g)}</span> `;
+    else { bad++; html += g ? `<span class="bad" title="expected: ${esc(w||"(nothing)")}">${esc(g)}</span> ` : `<span class="miss">[${esc(w)}]</span> `; }
+  }
+  ENG.write.tries++; if (!bad) ENG.write.ok++; saveEng();
+  const caps = !bad && $("#writeIn").value.trim() !== cur();
+  $("#writeResult").innerHTML = `<b>${bad ? "Not quite — " + bad + " word" + (bad>1?"s":"") + " to fix" : "Correct!"}</b>
+    <div class="diff" style="margin:8px 0">${html}</div>
+    <div>Correct sentence: <b>${esc(cur())}</b></div>
+    <div style="color:var(--muted);font-size:.86rem;margin-top:6px">${caps ? "The words are right. Also check capital letters and punctuation — small slips there usually don't fail you, but aim for an exact copy." : "Officers usually accept small capital-letter or punctuation slips and a few spelling slips that don't change the meaning. A missing or wrong word usually fails the sentence."}</div>`;
+  $("#writeResult").classList.remove("hidden");
+  $("#writeStat").textContent = `Sentence ${wi % wOrder.length + 1} of ${wOrder.length} · Correct so far: ${ENG.write.ok} of ${ENG.write.tries}`;
+};
+
+/* ---------- Word lists ---------- */
+function renderWords(){
+  const col = (title, lst) => `<div><h3>${title}</h3>${Object.entries(lst).map(([cat, ws]) =>
+    `<div class="wordcat"><h4>${esc(cat)}</h4><div class="words">${ws.map(w => `<button class="word" data-w="${esc(w.replace(/\//g," / "))}">${esc(w)}</button>`).join("")}</div></div>`).join("")}</div>`;
+  $("#wordLists").innerHTML = `<div class="cols">${col("Reading vocabulary", ENGLISH.readVocab)}${col("Writing vocabulary", ENGLISH.writeVocab)}</div>`;
+}
+$("#wordLists").addEventListener("click", e => { const b = e.target.closest(".word"); if (b) speakAt(b.dataset.w, 0.85); });
+
+/* ---------- Interview & oath ---------- */
+let tOrder = TALK.questions.slice(), ti = 0;
+function showTalk(say){
+  const q = tOrder[ti % tOrder.length], hide = $("#talkHide").checked;
+  $("#talkText").textContent = hide ? "🎧 Listen and answer out loud…" : q;
+  $("#talkPos").textContent = `Question ${ti % tOrder.length + 1} of ${tOrder.length}`;
+  if (say) speakAt(q, 0.9);
+}
+$("#talkListen").onclick = () => speakAt(tOrder[ti % tOrder.length], 0.9);
+$("#talkShow").onclick = () => { $("#talkText").textContent = tOrder[ti % tOrder.length]; };
+$("#talkNext").onclick = () => { ti++; showTalk(true); };
+$("#talkHide").onchange = () => showTalk(false);
+
+function renderTalkStatic(){
+  $("#talkPhrases").innerHTML = `<p class="prose" style="color:var(--muted);font-size:.92rem">Things the officer commonly says, and what they mean. Tap 🔊 to hear each one.</p>` +
+    TALK.phrases.map(([p, m]) => `<div class="term"><div><b>“${esc(p)}”</b><span>${esc(m)}</span></div><button class="btn" data-say="${esc(p)}">🔊</button></div>`).join("");
+  renderTerms();
+  $("#talkOath").innerHTML = `
+    <p>If you are approved, you become a citizen when you take this oath at a ceremony. Question 67 on the civics test asks about its promises, and the officer will ask if you understand it and are willing to take it.</p>
+    <div class="oathbox">${esc(TALK.oath)}</div>
+    <p><button class="btn" data-say="${esc(TALK.oath)}">🔊 Listen to the oath</button></p>
+    <h3>What it means, line by line</h3>
+    ${TALK.oathPlain.map(([o, p]) => `<div class="term"><div><b>${esc(p)}</b><span>${esc(o)}</span></div></div>`).join("")}
+    <p style="color:var(--muted);font-size:.88rem">Some people may take a changed oath (for example, without the parts about bearing arms) for religious or moral reasons. That has to be arranged with USCIS — ask an immigration attorney or accredited representative if it applies to you.</p>`;
+}
+function renderTerms(){
+  const term = ($("#termSearch").value || "").trim().toLowerCase();
+  $("#termList").innerHTML = TALK.terms.filter(([w, d]) => !term || (w + " " + d).toLowerCase().includes(term))
+    .map(([w, d]) => `<div class="term"><div><b>${esc(w)}</b><span>${esc(d)}</span></div><button class="btn" data-say="${esc(w)}">🔊</button></div>`).join("") +
+    `<p style="color:var(--muted);font-size:.86rem">Plain-language meanings to help you understand the N-400 questions. If you're unsure how a question applies to you, ask an immigration attorney or accredited representative before your interview.</p>`;
+}
+$("#termSearch").oninput = renderTerms;
+$("#tab-talk").addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) speakAt(b.dataset.say, 0.9); });
+
+function initExtra(){
+  modes("#engModes", [["engRead","Reading"],["engWrite","Writing"],["engWords","Word lists"]]);
+  modes("#talkModes", [["talkQ","Answer the officer"],["talkPhrases","Officer phrases"],["talkTerms","N-400 words"],["talkOath","Oath of Allegiance"]]);
+  showRead(); showWrite(); renderWords(); showTalk(false); renderTalkStatic();
+}
+
 function renderAll(){ renderBanners(); renderList(); renderLive(); renderIvStart(); deck = []; if (!$("#tab-cards").classList.contains("hidden")) buildDeck(); }
-initSetup(); initFilters(); initDeckFilters(); renderAll();
+initSetup(); initFilters(); initDeckFilters(); renderAll(); initExtra();
 try { speechSynthesis && speechSynthesis.getVoices(); } catch(e){}
 </script>
 </body>

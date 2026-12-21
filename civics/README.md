@@ -4,7 +4,9 @@ Study site for the 2025 U.S. naturalization civics test (128 questions, USCIS fo
 
 - Live at https://david6070.github.io/civics/
 - Pick a state to see its senators, governor and capital; set an interview date to see who will be in office then.
-- Study list, flashcards, practice interview (20 questions, 12 to pass; 65/20 mode), and a table of answers that change.
+- Civics: study list, flashcards, practice interview (20 questions, 12 to pass; 65/20 mode), and a table of answers that change.
+- English test: reading and writing (dictation) practice built only from the official USCIS reading/writing vocabulary lists, plus the lists themselves.
+- Interview: spoken N-400-style questions, common officer phrases, plain-language N-400 vocabulary, and the Oath of Allegiance with a line-by-line explanation.
 
 ## Updating officeholders
 
