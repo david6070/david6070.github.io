@@ -118,6 +118,14 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 details pre{background:var(--code);padding:10px;border-radius:6px;margin-bottom:12px;font-size:14px}
 .why p{margin:0 0 10px;max-width:75ch}.why pre{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .why .trap{border-left:3px solid var(--bad);padding-left:10px}
+.penbar{display:grid;gap:8px;margin-bottom:8px;padding:12px;border:1px solid var(--co2);border-radius:10px;background:var(--pale)}
+.penbar input{width:100%;font:26px/1.3 "JetBrains Mono",monospace;padding:14px;border:2px dashed var(--co2);border-radius:10px;background:var(--bg);color:var(--ink);min-height:68px}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.penbar[hidden]{display:none}
+.pen textarea#ed{font-size:20px;line-height:1.7;min-height:320px}
+button[aria-pressed=true]{border-color:var(--co2);box-shadow:inset 0 0 0 2px var(--co2)}
+.scratch canvas{width:100%;height:380px;display:block;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;touch-action:none;margin-bottom:8px;cursor:crosshair}
+.scratch .row{margin-bottom:12px}
 .lock{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;margin-top:8px;color:var(--mute);font-size:15px}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:36px;flex-wrap:wrap}
 .nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:600}
@@ -581,14 +589,21 @@ function problem(l) {
     ? `<div class="exs"><div class="w">Result columns: <b>${p.expected.columns.map(esc).join(', ')}</b> &middot; row order ${p.ordered ? 'matters' : 'does not matter'}</div></div>`
     : `<div class="exs">${p.tests.filter(t => t.shown).map(t => `<div>${esc(p.fn)}(${esc(argStr(p, t.args))}) <b>&rarr;</b> ${esc(cut(pyf(t.expected)))}</div>`).join('')}</div>`;
   $('#prob').innerHTML = `
-  <div class="prob">
+  <div class="prob${S.pen ? ' pen' : ''}" id="probbox">
     <h3>${esc(p.title)} <span class="lvl ${p.level}">${p.level}</span>${p.pkgs.includes('pandas') ? ' <span class="lvl">pandas</span>' : ''}${isSql ? ' <span class="lvl">SQL</span>' : ''}</h3>
     <div class="prompt">${inline(p.prompt)}</div>
     ${head}
     <div class="keys" id="keys">${(isSql ? SQLKEYS : PYKEYS).map(k => `<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+    <div class="penbar" id="penbar"${S.pen ? '' : ' hidden'}>
+      <label for="penin" class="cnt">Write one line here with your Apple Pencil (Scribble turns it into text), then tap Insert line or press return. The line goes below your cursor, indented to match. On other devices, use your keyboard's handwriting mode.</label>
+      <input id="penin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="write a line of code">
+      <div class="row"><button class="pri" id="penins">Insert line</button><button id="penind">Indent</button><button id="penout">Outdent</button><button id="pennl">New line</button><button id="penundo">Undo</button></div>
+    </div>
     <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your code"></textarea>
-    <div class="acts"><button class="pri" id="run">${isSql ? 'Run and check' : 'Run tests'}</button><button id="rst">Reset code</button><button id="undo" hidden>Undo reset</button></div>
+    <div class="acts"><button class="pri" id="run">${isSql ? 'Run and check' : 'Run tests'}</button><button id="rst">Reset code</button><button id="undo" hidden>Undo reset</button><button id="pen" aria-pressed="${S.pen ? 'true' : 'false'}">Pen mode</button></div>
     <div id="res"></div>
+    <details class="scratch" id="scr"><summary>Scratch paper: work it out by hand</summary><canvas id="cv" aria-label="Scratch paper for drawing"></canvas>
+      <div class="row"><button id="cvundo">Undo stroke</button><button id="cvclear">Clear</button></div></details>
     ${p.hint ? `<details><summary>Hint</summary><p>${inline(p.hint)}</p></details>` : ''}
     ${solHtml(p)}
   </div>`;
@@ -599,6 +614,8 @@ function problem(l) {
     b.onpointerdown = e => e.preventDefault();
     b.onclick = () => { ed.focus(); const k = b.dataset.k; put(k === 'Tab' ? '    ' : (isSql && /^[A-Z]/.test(k) ? k + ' ' : k)); };
   });
+  penTools(p, ed);
+  scratch(p);
   let before = null;
   $('#rst').onclick = () => { before = ed.value; ed.value = starter; ed.dispatchEvent(new Event('input')); $('#undo').hidden = false; };
   $('#undo').onclick = () => { if (before !== null) { ed.value = before; ed.dispatchEvent(new Event('input')); } $('#undo').hidden = true; };
@@ -632,6 +649,105 @@ function problem(l) {
     }
     const nb = $('#nxp'); if (nb) nb.onclick = () => { S.tab[l.key] = nextP; save(); tabs(l); problem(l); };
   };
+}
+
+/* ---------- Pen mode: handwriting via the device (Scribble on iPad) into a big line, then into the code ---------- */
+function penTools(p, ed) {
+  const inp = $('#penin'), hist = [];
+  const snap = () => { hist.push([ed.value, ed.selectionStart]); if (hist.length > 50) hist.shift(); };
+  const set = (v, pos) => { ed.value = v; ed.setSelectionRange(pos, pos); ed.dispatchEvent(new Event('input')); };
+  const bounds = (v, pos) => { const a = v.lastIndexOf('\n', pos - 1) + 1; let b = v.indexOf('\n', pos); if (b < 0) b = v.length; return [a, b]; };
+  const indentOf = line => line.match(/^ */)[0];
+  function insertLine() {
+    const text = inp.value.replace(/\s+$/, '');
+    if (!text.trim()) { inp.focus(); return; }
+    snap();
+    const ph = ed.value.indexOf('# your code here');
+    if (ph >= 0) ed.setSelectionRange(ph, ph);          // first line replaces the starter's placeholder comment
+    const v = ed.value, [a, b] = bounds(v, ed.selectionStart), line = v.slice(a, b);
+    if (!line.trim() || line.trim() === '# your code here') {
+      const ind = indentOf(line);
+      set(v.slice(0, a) + ind + text.trimStart() + v.slice(b), a + ind.length + text.trimStart().length);
+    } else {
+      const ind = indentOf(line) + (/:\s*$/.test(line) ? '    ' : '');
+      const add = '\n' + ind + text.trimStart();
+      set(v.slice(0, b) + add + v.slice(b), b + add.length);
+    }
+    inp.value = ''; inp.focus();
+  }
+  function shift(dir) {
+    snap();
+    const v = ed.value, pos = ed.selectionStart, [a, b] = bounds(v, pos), line = v.slice(a, b);
+    if (dir > 0) set(v.slice(0, a) + '    ' + line + v.slice(b), pos + 4);
+    else { const n = Math.min(4, indentOf(line).length); set(v.slice(0, a) + line.slice(n) + v.slice(b), Math.max(a, pos - n)); }
+  }
+  function newLine() {
+    snap();
+    const v = ed.value, [a, b] = bounds(v, ed.selectionStart), line = v.slice(a, b);
+    const add = '\n' + indentOf(line) + (/:\s*$/.test(line) ? '    ' : '');
+    set(v.slice(0, b) + add + v.slice(b), b + add.length);
+  }
+  inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); insertLine(); } };
+  $('#penins').onclick = insertLine;
+  $('#penind').onclick = () => shift(1);
+  $('#penout').onclick = () => shift(-1);
+  $('#pennl').onclick = newLine;
+  $('#penundo').onclick = () => { const h = hist.pop(); if (h) set(h[0], h[1]); };
+  $('#pen').onclick = () => {
+    S.pen = !S.pen; save();
+    $('#pen').setAttribute('aria-pressed', S.pen ? 'true' : 'false');
+    $('#penbar').hidden = !S.pen;
+    $('#probbox').classList.toggle('pen', !!S.pen);
+    if (S.pen) inp.focus();
+  };
+}
+
+/* ---------- Scratch paper: freehand drawing with pressure; a pen in use turns off finger drawing (palm rejection) ---------- */
+const SCR = {};
+let penSeen = false;
+function scratch(p) {
+  const cv = $('#cv'), box = $('#scr'), strokes = SCR[p.id] = SCR[p.id] || [];
+  let cur = null, ctx = null;
+  function fit() {
+    const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    if (!r.width) return;
+    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+    ctx = cv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
+    draw();
+  }
+  function draw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = getComputedStyle(cv).color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const s of strokes) {
+      if (s.length === 1) { ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(s[0][0], s[0][1], 1.5, 0, 7); ctx.fill(); continue; }
+      for (let i = 1; i < s.length; i++) {
+        ctx.lineWidth = 1 + 3 * s[i][2];
+        ctx.beginPath(); ctx.moveTo(s[i - 1][0], s[i - 1][1]); ctx.lineTo(s[i][0], s[i][1]); ctx.stroke();
+      }
+    }
+  }
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.4]; };
+  cv.onpointerdown = e => {
+    if (e.pointerType === 'pen') penSeen = true;
+    if (e.pointerType === 'touch' && penSeen) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    cur = [pt(e)]; strokes.push(cur); draw();
+  };
+  cv.onpointermove = e => {
+    if (!cur) return;
+    let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    if (!evs.length) evs = [e];
+    evs.forEach(x => cur.push(pt(x)));
+    draw();
+  };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
+  $('#cvundo').onclick = () => { strokes.pop(); draw(); };
+  $('#cvclear').onclick = () => { strokes.length = 0; draw(); };
+  box.ontoggle = () => { if (box.open) fit(); };
+  const ro = new ResizeObserver(() => { if (box.open) fit(); });
+  ro.observe(cv);
 }
 
 function route() {
