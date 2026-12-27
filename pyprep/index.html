@@ -124,8 +124,17 @@ details pre{background:var(--code);padding:10px;border-radius:6px;margin-bottom:
 .penbar[hidden]{display:none}
 .pen textarea#ed{font-size:20px;line-height:1.7;min-height:320px}
 button[aria-pressed=true]{border-color:var(--co2);box-shadow:inset 0 0 0 2px var(--co2)}
-.scratch canvas{width:100%;height:380px;display:block;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;touch-action:none;margin-bottom:8px;cursor:crosshair}
-.scratch .row{margin-bottom:12px}
+.scratch canvas{width:100%;height:420px;display:block;background-color:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;touch-action:none;margin-bottom:12px;cursor:crosshair}
+.scratch canvas.tall{height:820px}
+.scratch canvas.paper-lined{background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--line) 31px 32px)}
+.scratch canvas.paper-grid{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.tools .sep{width:1px;height:30px;background:var(--line);margin:0 2px}
+.tools button{padding:0 12px}
+.tools .sw{width:44px;padding:0;display:grid;place-items:center}
+.tools .sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid var(--line)}
+.tools .sz i{display:block;border-radius:50%;background:currentColor}
+.inknote{font-size:14px;color:var(--bad);margin:-6px 0 10px}
 .lock{border:1px dashed var(--line);border-radius:8px;padding:12px 14px;margin-top:8px;color:var(--mute);font-size:15px}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:36px;flex-wrap:wrap}
 .nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:600}
@@ -597,13 +606,15 @@ function problem(l) {
     <div class="penbar" id="penbar"${S.pen ? '' : ' hidden'}>
       <label for="penin" class="cnt">Write one line here with your Apple Pencil (Scribble turns it into text), then tap Insert line or press return. The line goes below your cursor, indented to match. On other devices, use your keyboard's handwriting mode.</label>
       <input id="penin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="write a line of code">
-      <div class="row"><button class="pri" id="penins">Insert line</button><button id="penind">Indent</button><button id="penout">Outdent</button><button id="pennl">New line</button><button id="penundo">Undo</button></div>
+      <div class="row"><button class="pri" id="penins">Insert line</button><button id="penind">Indent</button><button id="penout">Outdent</button><button id="pennl">New line</button><button id="pendel">Delete line</button><button id="penclr">Clear</button><button id="penundo">Undo</button></div>
     </div>
     <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your code"></textarea>
     <div class="acts"><button class="pri" id="run">${isSql ? 'Run and check' : 'Run tests'}</button><button id="rst">Reset code</button><button id="undo" hidden>Undo reset</button><button id="pen" aria-pressed="${S.pen ? 'true' : 'false'}">Pen mode</button></div>
     <div id="res"></div>
-    <details class="scratch" id="scr"><summary>Scratch paper: work it out by hand</summary><canvas id="cv" aria-label="Scratch paper for drawing"></canvas>
-      <div class="row"><button id="cvundo">Undo stroke</button><button id="cvclear">Clear</button></div></details>
+    <details class="scratch" id="scr"><summary>Scratch paper: work it out by hand</summary>
+      <div class="tools" id="tools" role="toolbar" aria-label="Drawing tools"></div>
+      <canvas id="cv" aria-label="Scratch paper for drawing"></canvas>
+      <div class="inknote" id="inknote" hidden>This drawing is too big to save on this device. It stays until you reload.</div></details>
     ${p.hint ? `<details><summary>Hint</summary><p>${inline(p.hint)}</p></details>` : ''}
     ${solHtml(p)}
   </div>`;
@@ -693,6 +704,13 @@ function penTools(p, ed) {
   $('#penout').onclick = () => shift(-1);
   $('#pennl').onclick = newLine;
   $('#penundo').onclick = () => { const h = hist.pop(); if (h) set(h[0], h[1]); };
+  $('#pendel').onclick = () => {                     // remove the code line the cursor is on
+    snap();
+    const v = ed.value, [a, b] = bounds(v, ed.selectionStart);
+    const from = a > 0 ? a - 1 : a, to = a > 0 ? b : Math.min(v.length, b + 1);
+    set(v.slice(0, from) + v.slice(to), Math.min(from + (a > 0 ? 1 : 0), v.length - (to - from)));
+  };
+  $('#penclr').onclick = () => { inp.value = ''; inp.focus(); };
   $('#pen').onclick = () => {
     S.pen = !S.pen; save();
     $('#pen').setAttribute('aria-pressed', S.pen ? 'true' : 'false');
@@ -702,52 +720,142 @@ function penTools(p, ed) {
   };
 }
 
-/* ---------- Scratch paper: freehand drawing with pressure; a pen in use turns off finger drawing (palm rejection) ---------- */
+/* ---------- Scratch paper: pen, highlighter, eraser, colours, sizes, undo/redo, clear, paper, saved per problem ---------- */
 const SCR = {};
 let penSeen = false;
+const COLORS = [['ink', 'Ink'], ['#1d4ed8', 'Blue'], ['#dc2626', 'Red'], ['#16a34a', 'Green'], ['#eab308', 'Yellow']];
+const SIZES = {pen: [1.5, 3, 6], hi: [14, 22, 32], er: [12, 24, 48]};
+const TOOLNAMES = [['pen', 'Pen'], ['hi', 'Highlighter'], ['er', 'Eraser']];
 function scratch(p) {
-  const cv = $('#cv'), box = $('#scr'), strokes = SCR[p.id] = SCR[p.id] || [];
-  let cur = null, ctx = null;
+  S.draw = S.draw || {};
+  S.ptool = Object.assign({t: 'pen', c: 'ink', z: 1}, S.ptool || {});
+  const cv = $('#cv'), box = $('#scr'), tools = $('#tools');
+  const st = SCR[p.id] = SCR[p.id] || {strokes: (S.draw[p.id] || []).map(x => ({...x})), undo: [], redo: []};
+  let cur = null, ctx = null, cache = null, cctx = null, ink = '#000', clearArmed = 0;
+  cv.className = 'paper-' + (S.paper || 'blank') + (S.tall ? ' tall' : '');
+
+  function persist() {
+    S.draw[p.id] = st.strokes.map(x => ({t: x.t, c: x.c, w: x.w, p: x.p.map(q => [Math.round(q[0] * 10) / 10, Math.round(q[1] * 10) / 10, Math.round(q[2] * 100) / 100])}));
+    if (!st.strokes.length) delete S.draw[p.id];
+    let ok = true;
+    try { localStorage.setItem('pyprep-v1', JSON.stringify(S)); } catch (e) { ok = false; }
+    $('#inknote').hidden = ok;
+  }
+  function paint(c, x) {
+    const col = x.c === 'ink' ? ink : x.c, P = x.p;
+    c.globalCompositeOperation = x.t === 'er' ? 'destination-out' : (x.t === 'hi' ? 'multiply' : 'source-over');
+    c.strokeStyle = c.fillStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
+    if (x.t === 'pen') {
+      c.globalAlpha = 1;
+      if (P.length === 1) { c.beginPath(); c.arc(P[0][0], P[0][1], x.w * .6, 0, 7); c.fill(); }
+      for (let i = 1; i < P.length; i++) {
+        c.lineWidth = x.w * (.5 + P[i][2]);
+        c.beginPath(); c.moveTo(P[i - 1][0], P[i - 1][1]); c.lineTo(P[i][0], P[i][1]); c.stroke();
+      }
+    } else {
+      c.globalAlpha = x.t === 'hi' ? .35 : 1; c.lineWidth = x.w;
+      c.beginPath(); c.moveTo(P[0][0], P[0][1]);
+      for (let i = 1; i < P.length; i++) c.lineTo(P[i][0], P[i][1]);
+      if (P.length === 1) c.lineTo(P[0][0] + .1, P[0][1]);
+      c.stroke();
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+  function rebuild() {
+    if (!cctx) return;
+    cctx.clearRect(0, 0, cache.width, cache.height);
+    st.strokes.forEach(x => paint(cctx, x));
+    show();
+  }
+  function show() {
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(cache, 0, 0);
+    const d = window.devicePixelRatio || 1; ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (cur) paint(ctx, cur);
+  }
   function fit() {
     const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
     if (!r.width) return;
+    ink = getComputedStyle(cv).color;
     cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
-    ctx = cv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0);
-    draw();
+    ctx = cv.getContext('2d');
+    cache = document.createElement('canvas'); cache.width = cv.width; cache.height = cv.height;
+    cctx = cache.getContext('2d'); cctx.setTransform(d, 0, 0, d, 0, 0);
+    rebuild();
   }
-  function draw() {
-    if (!ctx) return;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.strokeStyle = getComputedStyle(cv).color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const s of strokes) {
-      if (s.length === 1) { ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(s[0][0], s[0][1], 1.5, 0, 7); ctx.fill(); continue; }
-      for (let i = 1; i < s.length; i++) {
-        ctx.lineWidth = 1 + 3 * s[i][2];
-        ctx.beginPath(); ctx.moveTo(s[i - 1][0], s[i - 1][1]); ctx.lineTo(s[i][0], s[i][1]); ctx.stroke();
-      }
-    }
+  function act(entry) { st.undo.push(entry); st.redo = []; persist(); renderTools(); }
+
+  function renderTools() {
+    const T = S.ptool;
+    const szDot = (i) => { const px = [6, 10, 16][i]; return `<i style="width:${px}px;height:${px}px"></i>`; };
+    tools.innerHTML =
+      TOOLNAMES.map(([k, n]) => `<button type="button" data-tool="${k}" aria-pressed="${T.t === k}">${n}</button>`).join('') +
+      '<span class="sep"></span>' +
+      COLORS.map(([c, n]) => `<button type="button" class="sw" data-color="${c}" aria-label="${n}" title="${n}" aria-pressed="${T.c === c}"${T.t === 'er' ? ' disabled' : ''}><i style="background:${c === 'ink' ? 'var(--ink)' : c}"></i></button>`).join('') +
+      '<span class="sep"></span>' +
+      [0, 1, 2].map(i => `<button type="button" class="sw sz" data-size="${i}" aria-label="${['Fine', 'Medium', 'Bold'][i]}" title="${['Fine', 'Medium', 'Bold'][i]}" aria-pressed="${T.z === i}">${szDot(i)}</button>`).join('') +
+      '<span class="sep"></span>' +
+      `<button type="button" id="cvundo"${st.undo.length ? '' : ' disabled'}>Undo</button>` +
+      `<button type="button" id="cvredo"${st.redo.length ? '' : ' disabled'}>Redo</button>` +
+      `<button type="button" id="cvclear"${st.strokes.length ? '' : ' disabled'}>${clearArmed ? 'Tap again to clear' : 'Clear page'}</button>` +
+      '<span class="sep"></span>' +
+      `<button type="button" id="cvpaper">Paper: ${({blank: 'blank', lined: 'lined', grid: 'grid'})[S.paper || 'blank']}</button>` +
+      `<button type="button" id="cvtall" aria-pressed="${!!S.tall}">Taller page</button>`;
+    tools.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { S.ptool.t = b.dataset.tool; save(); renderTools(); });
+    tools.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { S.ptool.c = b.dataset.color; if (S.ptool.t === 'er') S.ptool.t = 'pen'; save(); renderTools(); });
+    tools.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { S.ptool.z = +b.dataset.size; save(); renderTools(); });
+    $('#cvundo').onclick = () => {
+      const e = st.undo.pop(); if (!e) return;
+      if (e.add) st.strokes.pop(); else st.strokes = e.all.slice();
+      st.redo.push(e); persist(); rebuild(); renderTools();
+    };
+    $('#cvredo').onclick = () => {
+      const e = st.redo.pop(); if (!e) return;
+      if (e.add) st.strokes.push(e.add); else st.strokes = [];
+      st.undo.push(e); persist(); rebuild(); renderTools();
+    };
+    $('#cvclear').onclick = () => {
+      if (!clearArmed) { clearArmed = setTimeout(() => { clearArmed = 0; renderTools(); }, 3000); renderTools(); return; }
+      clearTimeout(clearArmed); clearArmed = 0;
+      const all = st.strokes.slice(); st.strokes = []; act({all}); rebuild();
+    };
+    $('#cvpaper').onclick = () => {
+      const order = ['blank', 'lined', 'grid'];
+      S.paper = order[(order.indexOf(S.paper || 'blank') + 1) % 3]; save();
+      cv.className = 'paper-' + S.paper + (S.tall ? ' tall' : ''); renderTools();
+    };
+    $('#cvtall').onclick = () => { S.tall = !S.tall; save(); cv.classList.toggle('tall', S.tall); renderTools(); };
   }
-  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.4]; };
+
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === 'pen' ? (e.pressure || .5) : .5]; };
   cv.onpointerdown = e => {
     if (e.pointerType === 'pen') penSeen = true;
-    if (e.pointerType === 'touch' && penSeen) return;
+    if (e.pointerType === 'touch' && penSeen) return;           // palm rejection once a pen has been used
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-    cur = [pt(e)]; strokes.push(cur); draw();
+    const T = S.ptool, t = (e.buttons & 32) ? 'er' : T.t;        // a stylus eraser end always erases
+    cur = {t, c: t === 'er' ? 'ink' : T.c, w: SIZES[t][T.z], p: [pt(e)]};
+    show();
   };
   cv.onpointermove = e => {
     if (!cur) return;
     let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     if (!evs.length) evs = [e];
-    evs.forEach(x => cur.push(pt(x)));
-    draw();
+    evs.forEach(x => cur.p.push(pt(x)));
+    show();
   };
-  cv.onpointerup = cv.onpointercancel = () => { cur = null; };
-  $('#cvundo').onclick = () => { strokes.pop(); draw(); };
-  $('#cvclear').onclick = () => { strokes.length = 0; draw(); };
+  const end = () => {
+    if (!cur) return;
+    const x = cur; cur = null;
+    st.strokes.push(x); if (cctx) paint(cctx, x); show();
+    act({add: x});
+  };
+  cv.onpointerup = end; cv.onpointercancel = end;
   box.ontoggle = () => { if (box.open) fit(); };
   const ro = new ResizeObserver(() => { if (box.open) fit(); });
   ro.observe(cv);
+  renderTools();
+  if (st.strokes.length) box.open = true;
 }
 
 function route() {
