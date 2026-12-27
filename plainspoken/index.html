@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plainspoken Humanizer</title>
+<meta name="description" content="Rewrite stiff, AI-sounding text in a natural voice. Paste text or drop in a PDF or Word file.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: an editor's desk. Settings strip on top, draft and rewrite side by side, each with a rhythm readout underneath. */
+:root{
+  --paper:#EEF1F0; --sheet:#FFFFFF; --ink:#16191D; --muted:#5B656E; --rule:#D5DCDA;
+  --accent:#0E5A73; --accent-ink:#FFFFFF; --accent-soft:#DCEAF0;
+  --marker:#F2DC6A; --marker-ink:#3D3405; --good:#2C7A4B; --warn:#A35A00; --bad:#B3261E;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --text:"Newsreader", Georgia, "Times New Roman", serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#101315; --sheet:#181C1F; --ink:#E6EAEC; --muted:#99A3AA; --rule:#2A3136;
+  --accent:#62B4CF; --accent-ink:#0A1A20; --accent-soft:#1B3540;
+  --marker:#5A4E1E; --marker-ink:#F6EBB9; --good:#6FC48F; --warn:#E3A657; --bad:#F08A80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#101315; --sheet:#181C1F; --ink:#E6EAEC; --muted:#99A3AA; --rule:#2A3136;
+  --accent:#62B4CF; --accent-ink:#0A1A20; --accent-soft:#1B3540;
+  --marker:#5A4E1E; --marker-ink:#F6EBB9; --good:#6FC48F; --warn:#E3A657; --bad:#F08A80; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--display);font-size:14px;line-height:1.45;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 40px}
+.wrap{max-width:1280px;margin:0 auto;display:grid;gap:16px}
+
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0}
+.brand em{font-style:normal;color:var(--accent)}
+.tag{color:var(--muted);font-size:14px;margin:0;max-width:60ch}
+
+.bar{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:14px 18px;align-items:end}
+.field{display:grid;gap:4px;min-width:0}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500}
+select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:7px;padding:7px 10px;min-height:36px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:var(--paper)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:7px 12px;cursor:pointer;min-height:34px;display:flex;align-items:center;border-left:1px solid var(--rule)}
+.seg label:first-of-type{border-left:0}
+.seg input:checked + label{background:var(--accent);color:var(--accent-ink)}
+.seg input:focus-visible + label{outline:2px solid var(--accent);outline-offset:-2px}
+.grow{flex:1 1 auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{font:inherit;font-weight:500;border-radius:7px;padding:8px 14px;cursor:pointer;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);min-height:36px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;padding-inline:20px}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent}
+
+details.match{flex-basis:100%}
+details.match summary{cursor:pointer;color:var(--accent);font-weight:500;width:fit-content}
+details.match textarea{margin-top:8px;min-height:90px}
+
+.desk{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.desk{grid-template-columns:1fr}}
+.pane{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;display:flex;flex-direction:column;min-width:0}
+.pane-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.pane-head h2{font-size:15px;margin:0;font-weight:700;letter-spacing:-.01em}
+.spacer{flex:1}
+.badge{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:999px;background:var(--marker);color:var(--marker-ink)}
+.status{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.status.err{color:var(--bad)}
+
+textarea{width:100%;font-family:var(--text);font-size:17px;line-height:1.6;color:var(--ink);background:transparent;border:0;resize:vertical;padding:16px 18px;min-height:340px}
+.bar textarea{font-size:15px;border:1px solid var(--rule);border-radius:7px;background:var(--paper);padding:10px 12px}
+#input,#output{min-height:380px}
+.drop{position:relative}
+.drop.over::after{content:"Drop a PDF, Word or text file";position:absolute;inset:8px;border:2px dashed var(--accent);border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb, var(--sheet) 88%, transparent);color:var(--accent);font-weight:700}
+.empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);pointer-events:none}
+.empty p{max-width:34ch;margin:0;font-family:var(--text);font-size:17px}
+
+.diag{border-top:1px solid var(--rule);padding:12px 14px;display:grid;gap:10px}
+.rhythm-wrap{display:grid;gap:4px}
+.rhythm{display:flex;align-items:flex-end;gap:2px;height:44px;border-bottom:1px solid var(--rule);overflow:hidden}
+.rhythm i{flex:1 1 0;max-width:12px;min-width:2px;background:var(--accent);opacity:.75;border-radius:2px 2px 0 0}
+.rhythm i.long{background:var(--warn)}
+.rhythm-cap{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:0}
+@media (max-width:440px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{min-width:0}
+.stats dt{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.stats dd{margin:0;font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+.pill{font-family:var(--display);font-size:11px;padding:1px 6px;border-radius:999px;margin-left:4px;border:1px solid currentColor;vertical-align:1px}
+.ok{color:var(--good)} .mid{color:var(--warn)} .hi{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:20px}
+.chip{font-family:var(--mono);font-size:12px;background:var(--marker);color:var(--marker-ink);padding:2px 7px;border-radius:4px}
+.none{font-size:12px;color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--rule);align-items:center}
+.lib{display:grid;gap:10px;margin-top:10px}
+.lib-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lib-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--paper);min-width:0}
+.lib-list li label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer}
+.lib-list input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);margin:0;flex:none}
+.lib-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lib-meta{font-family:var(--mono);font-size:12px;color:var(--muted);flex:none}
+.lib-add{display:flex;gap:8px;flex-wrap:wrap}
+.lib-add input[type=text]{flex:1 1 220px;min-width:0;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:7px;padding:7px 10px;min-height:36px}
+.lib-add input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:7px;background:var(--accent-soft)}
+.confirm span{flex:1;min-width:0}
+.icon-btn{font:inherit;font-size:12px;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 6px;border-radius:5px}
+.icon-btn:hover{color:var(--bad)}
+.icon-btn:focus-visible{outline:2px solid var(--accent)}
+.check{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.score{font-family:var(--mono);font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.score b{font-weight:500}
+.risk{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums;line-height:1}
+.risk-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.risk-row small{color:var(--muted);font-size:12px}
+.rhythm i.flat{background:var(--bad);opacity:.6}
+.note{font-size:12px;color:var(--muted);margin:0}
+.notice{background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">Plain<em>spoken</em></h1>
+    <p class="tag">Paste AI-written text or drop in a PDF. It comes back rewritten in a natural voice, with the facts left alone.</p>
+  </header>
+
+  <p class="notice" id="unavail" hidden>Rewriting is not switched on for this copy of the page yet. The draft checks below still work.</p>
+
+  <section class="bar" aria-label="Rewrite settings">
+    <div class="field">
+      <label class="lbl" for="voice">Voice</label>
+      <select id="voice">
+        <option value="natural">Natural</option>
+        <option value="personal">Personal (blog, essay)</option>
+        <option value="conversational">Conversational</option>
+        <option value="academic">Academic</option>
+        <option value="professional">Professional</option>
+        <option value="plain">Plain and simple</option>
+      </select>
+    </div>
+    <div class="field">
+      <span class="lbl" id="strengthLbl">Rewrite depth</span>
+      <div class="seg" role="radiogroup" aria-labelledby="strengthLbl">
+        <input type="radio" name="strength" id="s-light" value="light"><label for="s-light">Light</label>
+        <input type="radio" name="strength" id="s-bal" value="balanced" checked><label for="s-bal">Balanced</label>
+        <input type="radio" name="strength" id="s-deep" value="deep"><label for="s-deep">Deep</label>
+      </div>
+    </div>
+    <div class="field">
+      <label class="lbl" for="quality">Model</label>
+      <select id="quality">
+        <option value="complex" selected>Best</option>
+        <option value="default">Faster</option>
+      </select>
+    </div>
+    <div class="field">
+      <span class="lbl">Editing pass</span>
+      <label class="check" for="twoPass"><input type="checkbox" id="twoPass" checked> Audit and revise</label>
+    </div>
+    <div class="grow"></div>
+    <div class="actions">
+      <button class="btn" id="stopBtn" hidden>Stop</button>
+      <button class="btn primary" id="runBtn" disabled>Connecting…</button>
+    </div>
+    <details class="match" id="matchBox" open>
+      <summary>Style library <span class="status" id="libCount"></span></summary>
+      <div class="lib">
+        <p class="note" id="libNote">Loading your saved samples…</p>
+        <ul class="lib-list" id="libList"></ul>
+        <div class="confirm" id="confirmDel" hidden>
+          <span id="confirmText"></span>
+          <button class="btn" id="confirmYes">Delete</button>
+          <button class="btn ghost" id="confirmNo">Keep</button>
+        </div>
+        <label class="lbl" for="styleSample">Add a sample of your own writing. Rewrites copy its style, never its content. Text left here is also used once, unsaved. Saved samples stay in this browser only.</label>
+        <textarea id="styleSample" placeholder="Paste a few paragraphs you wrote yourself…"></textarea>
+        <div class="lib-add">
+          <input type="text" id="styleName" placeholder="Name, e.g. Thesis chapter 2" aria-label="Sample name">
+          <label class="btn ghost" for="styleFile">Load from file</label>
+          <input type="file" id="styleFile" accept=".pdf,.docx,.txt,.md" hidden>
+          <button class="btn" id="saveStyle">Save to library</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <main class="desk">
+    <section class="pane" aria-labelledby="draftH">
+      <div class="pane-head">
+        <h2 id="draftH">Draft</h2>
+        <span class="badge" id="exampleBadge">Example text</span>
+        <span class="status" id="srcMeta"></span>
+        <div class="spacer"></div>
+        <label class="btn ghost" for="file">Upload file</label>
+        <input type="file" id="file" accept=".pdf,.docx,.txt,.md" hidden>
+        <button class="btn ghost" id="clearBtn">Clear</button>
+      </div>
+      <div class="drop" id="drop">
+        <textarea id="input" spellcheck="false" aria-label="Text to humanize"></textarea>
+      </div>
+      <div class="diag" id="diagIn"></div>
+    </section>
+
+    <section class="pane" aria-labelledby="outH">
+      <div class="pane-head">
+        <h2 id="outH">Rewrite</h2>
+        <span class="score" id="scoreCmp" hidden></span>
+        <div class="spacer"></div>
+        <span class="status" id="status" aria-live="polite"></span>
+      </div>
+      <div class="drop">
+        <textarea id="output" aria-label="Rewritten text"></textarea>
+        <div class="empty" id="outEmpty"><p>The rewrite appears here. You can edit it before you copy or download it.</p></div>
+      </div>
+      <div class="diag" id="diagOut"></div>
+      <div class="foot">
+        <button class="btn" id="copyBtn">Copy</button>
+        <span class="spacer"></span>
+        <span class="lbl" id="dlLbl">Download</span>
+        <button class="btn" data-fmt="txt">.txt</button>
+        <button class="btn" data-fmt="docx">Word</button>
+        <button class="btn" data-fmt="pdf">PDF</button>
+      </div>
+    </section>
+  </main>
+  <p class="note">Text you rewrite is sent to Anthropic's Claude API to produce the rewrite and is not stored by this site. Style samples stay in this browser. Style risk is a rough heuristic built from sentence rhythm, stock phrasing, dashes and padded -ing clauses. It is not an AI detector, and no rewrite can promise a detector score. Shortcut: Ctrl+Enter or ⌘+Enter runs a rewrite.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="config.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const input = $('#input'), output = $('#output'), runBtn = $('#runBtn'), stopBtn = $('#stopBtn'), statusEl = $('#status');
+const API_URL = String(window.PLAINSPOKEN_API || '').trim();
+let ctl = null, running = false, baseName = 'humanized';
+try{ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }catch{}
+
+const EXAMPLE = `In today's fast-paced digital landscape, effective communication has become more crucial than ever. Organizations must navigate an ever-evolving array of tools and platforms to foster meaningful connections with their audiences. Moreover, leveraging data-driven insights allows teams to unlock new opportunities and streamline their workflows. It's important to note that success in this realm requires not only technical expertise but also a deep understanding of human behavior.
+
+Furthermore, a comprehensive strategy serves as a testament to an organization's commitment to excellence. By embracing innovation and prioritizing collaboration, teams can elevate their impact — ultimately paving the way for sustainable growth in an increasingly competitive marketplace.`;
+
+/* ================= heuristics ================= */
+const TELLS = [
+  ['delve', /\bdelv(e|es|ed|ing)\b/gi], ['tapestry', /\btapestr(y|ies)\b/gi], ['testament', /\btestament\b/gi],
+  ['pivotal', /\bpivotal\b/gi], ['crucial', /\bcrucial(ly)?\b/gi], ['landscape', /\blandscapes?\b/gi],
+  ['realm', /\brealms?\b/gi], ['seamless', /\bseamless(ly)?\b/gi], ['leverage', /\bleverag(e|es|ed|ing)\b/gi],
+  ['robust', /\brobust\b/gi], ['furthermore', /\bfurthermore\b/gi], ['moreover', /\bmoreover\b/gi],
+  ['additionally', /\badditionally\b/gi], ['in conclusion', /\bin (?:conclusion|summary)\b/gi],
+  ["it's important to note", /\bit(?:'|’)?s (?:important|worth|crucial|essential) (?:to note|noting|to remember|to recognize)\b/gi],
+  ['navigate', /\bnavigat(e|es|ing)\b/gi], ['underscore', /\bunderscor(e|es|ed|ing)\b/gi],
+  ['highlight (verb)', /\bhighlight(s|ed|ing)\b/gi], ['foster', /\bfoster(s|ed|ing)?\b/gi],
+  ['showcase', /\bshowcas(e|es|ed|ing)\b/gi], ['vibrant', /\bvibrant\b/gi], ['intricate', /\bintricac(y|ies)|\bintricate\b/gi],
+  ['multifaceted', /\bmultifaceted\b/gi], ['ever-evolving', /\bever[- ](?:evolving|changing)\b/gi],
+  ['unlock', /\bunlock(s|ed|ing)?\b/gi], ['harness', /\bharness(es|ed|ing)?\b/gi], ['elevate', /\belevat(e|es|ed|ing)\b/gi],
+  ['embark', /\bembark(s|ed|ing)?\b/gi], ['comprehensive', /\bcomprehensive\b/gi], ['meticulous', /\bmeticulous(ly)?\b/gi],
+  ['paramount', /\bparamount\b/gi], ['plethora', /\bplethora\b/gi], ['myriad', /\bmyriad\b/gi],
+  ["in today's … world", /\bin today(?:'|’)s [\w-]+(?: [\w-]+)? (?:world|landscape|era|age|environment)\b/gi],
+  ['not only … but also', /\bnot only\b[^.!?]{1,80}?\bbut also\b/gi], ["not just … it's", /\bit(?:'|’)s not (?:just|merely|only) about\b/gi],
+  ['serves/stands as', /\b(?:serves|stands|acts|functions) as\b/gi], ['boasts', /\bboast(s|ed|ing)\b/gi],
+  ['streamline', /\bstreamlin(e|es|ed|ing)\b/gi], ['holistic', /\bholistic\b/gi], ['cutting-edge', /\bcutting[- ]edge\b/gi],
+  ['game-changer', /\bgame[- ]chang(er|ing)\b/gi], ['dive into', /\b(?:dive|delve) (?:into|deep)\b|\blet(?:'|’)s (?:dive|explore|break)\b/gi],
+  ['paving the way', /\bpav(e|es|ing) the way\b/gi], ['embrace', /\bembrac(e|es|ed|ing)\b/gi], ['ultimately', /\bultimately\b/gi],
+  ['enhance', /\benhanc(e|es|ed|ing)\b/gi], ['key role', /\b(?:key|vital|crucial|pivotal|significant) role\b/gi],
+  ['at its core', /\bat its core\b|\bthe real question\b|\bfundamentally\b|\bat the heart of\b/gi],
+  ['in order to', /\bin order to\b|\bdue to the fact\b|\bhas the ability to\b/gi],
+  ['hedging stack', /\b(?:could|may|might) potentially\b|\bpossibly might\b/gi],
+  ['bright future', /\b(?:the future (?:looks|is) bright|exciting times)\b/gi],
+  ['commitment to', /\bcommitment to (?:excellence|quality|innovation)\b/gi], ['interplay', /\binterplay\b/gi],
+  ['garner', /\bgarner(s|ed|ing)?\b/gi], ['align with', /\balign(?:s|ed)? with\b/gi], ['nestled', /\bnestled\b/gi],
+  ['in the heart of', /\bin the heart of\b/gi], ['a wide range of', /\ba (?:wide|broad|diverse) (?:range|array|variety) of\b/gi],
+  ['increasingly', /\bincreasingly\b/gi], ['transformative', /\btransformative\b/gi], ['empower', /\bempower(s|ed|ing)?\b/gi]
+];
+const ING_TAIL = /,\s+(?:thereby\s+|ultimately\s+)?(?:highlighting|underscoring|emphasizing|ensuring|reflecting|symbolizing|contributing|fostering|showcasing|allowing|enabling|paving|making|creating|providing|demonstrating|illustrating|marking|shaping|setting)\b[^.!?]*/gi;
+const TRIAD = /\b[\w'-]+(?: [\w'-]+){0,2}, [\w'-]+(?: [\w'-]+){0,2},? (?:and|or) [\w'-]+/g;
+
+function splitSentences(text){
+  const body = text.replace(/^#{1,3}\s.*$/gm, '').replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, '').replace(/\s+/g, ' ').trim();
+  if(!body) return [];
+  return body.split(/(?<=[.!?]["'”’)]?)\s+(?=["'“‘(\[]?[A-Z0-9])/).map(s => s.trim()).filter(Boolean);
+}
+const wc = s => s.split(/\s+/).filter(Boolean).length;
+
+function analyze(text){
+  const words = (text.match(/\b[\w'’-]+\b/g) || []).length;
+  const sents = splitSentences(text);
+  const lens = sents.map(wc);
+  const mean = lens.length ? lens.reduce((a,b)=>a+b,0)/lens.length : 0;
+  const sd = lens.length > 1 ? Math.sqrt(lens.reduce((a,b)=>a+(b-mean)**2,0)/(lens.length-1)) : 0;
+  const cv = mean ? sd/mean : 0;
+  const found = []; let tells = 0;
+  for(const [label, re] of TELLS){ const m = text.match(re); if(m){ tells += m.length; found.push([label, m.length, m[0]]); } }
+  found.sort((a,b)=>b[1]-a[1]);
+  const dashes = (text.match(/—|–|\s--\s/g) || []).length;
+  const ingTails = (text.match(ING_TAIL) || []);
+  const triads = (text.match(TRIAD) || []).length;
+  // flat runs: 3+ consecutive sentences within ±4 words of each other
+  const flat = new Array(lens.length).fill(false); let flatRuns = 0;
+  for(let i = 0; i + 2 < lens.length; i++){
+    const w = lens.slice(i, i+3);
+    if(Math.max(...w) - Math.min(...w) <= 4 && Math.min(...w) >= 8){ if(!flat[i+2]) flatRuns++; flat[i] = flat[i+1] = flat[i+2] = true; }
+  }
+  // repeated openers
+  const openers = {}; sents.forEach(s => { const f = (s.match(/^["'“‘(]*([A-Za-z']+)/) || [])[1]; if(f){ const k = f.toLowerCase(); openers[k] = (openers[k]||0) + 1; } });
+  const repeatOpeners = Object.entries(openers).filter(([k,n]) => n >= 3 && n/sents.length > .2 && !['i','the','a'].includes(k));
+  const per1k = words ? tells/words*1000 : 0;
+  // style risk (0 = reads human, 100 = reads machine)
+  let risk = 0;
+  if(words >= 25){
+    risk += Math.min(40, per1k * 2.2);
+    risk += cv < .25 ? 25 : cv < .6 ? (.6 - cv)/.35 * 25 : 0;
+    risk += lens.length ? Math.min(12, flat.filter(Boolean).length / lens.length * 24) : 0;
+    risk += Math.min(10, dashes / words * 1000 * 2);
+    risk += Math.min(8, ingTails.length / words * 1000 * 3);
+    risk += Math.min(5, triads / Math.max(1, sents.length) * 10);
+  }
+  return { words, sents, lens, mean, cv, tells, per1k, found, dashes, ingTails, triads, flat, flatRuns, repeatOpeners, risk: Math.round(Math.min(100, risk)) };
+}
+const riskBand = r => r >= 45 ? ['machine-like','hi'] : r >= 22 ? ['mixed','mid'] : ['natural','ok'];
+
+function renderDiag(el, text){
+  if(!text.trim()){ el.innerHTML = '<span class="none">Readouts appear once there is text.</span>'; return null; }
+  const a = analyze(text);
+  const shown = a.lens.slice(0, 90);
+  const bars = shown.map((n,i) => `<i class="${a.flat[i]?'flat':n>35?'long':''}" style="height:${Math.max(6, Math.min(n,45)/45*100)}%" title="${n} words${a.flat[i]?' · part of an even run':''}"></i>`).join('');
+  const varCls = a.cv < .35 ? ['flat','hi'] : a.cv < .55 ? ['moderate','mid'] : ['varied','ok'];
+  const band = riskBand(a.risk);
+  el.innerHTML = `
+    <div class="risk-row"><span class="lbl">Style risk</span><span class="risk ${band[1]}">${a.risk}</span><span class="pill ${band[1]}">${band[0]}</span><small>0 reads human, 100 reads machine</small></div>
+    <div class="rhythm-wrap">
+      <div class="rhythm" role="img" aria-label="Sentence lengths, ${shown.length} sentences">${bars}</div>
+      <div class="rhythm-cap"><span>Sentence rhythm${a.lens.length>90?' (first 90)':''}. Red bars sit in runs of same-length sentences.</span></div>
+    </div>
+    <dl class="stats">
+      <div><dt>Words</dt><dd>${a.words.toLocaleString()}</dd></div>
+      <div><dt>Avg sentence</dt><dd>${a.mean.toFixed(1)}</dd></div>
+      <div><dt>Variation</dt><dd>${a.cv.toFixed(2)}<span class="pill ${varCls[1]}">${varCls[0]}</span></dd></div>
+      <div><dt>Stock phrases</dt><dd>${a.tells}</dd></div>
+      <div><dt>-ing tails</dt><dd>${a.ingTails.length}</dd></div>
+      <div><dt>Dashes</dt><dd>${a.dashes}</dd></div>
+    </dl>
+    <div class="chips">${a.found.length ? a.found.slice(0,12).map(([l,n]) => `<span class="chip">${esc(l)}${n>1?' ×'+n:''}</span>`).join('') : '<span class="none">No stock phrases found.</span>'}</div>`;
+  return a;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ================= prompts ================= */
+function settings(){
+  return {
+    voice: $('#voice').value,
+    depth: document.querySelector('input[name="strength"]:checked').value,
+    styleTexts: activeStyleTexts(),
+    tier: $('#quality').value,
+    twoPass: $('#twoPass').checked
+  };
+}
+
+/* ---- style profile + excerpt retrieval ---- */
+const STOP = new Set('that this with from have were been their there which they them than then when what into also only such these those other more most some over under each both very about after before because while where would could should using used uses being does done just like much many well same will your yours ours ourselves here make made between within without across through during against among upon per'.split(' '));
+const terms = t => (t.toLowerCase().match(/[a-z][a-z-]{3,}/g) || []).filter(w => !STOP.has(w));
+function styleProfile(text){
+  if(!text || wc(text) < 80) return null;
+  const a = analyze(text), w = Math.max(1, a.words), k = n => n / w * 1000;
+  const count = re => (text.match(re) || []).length;
+  const contr = count(/\b\w+n(?:'|’)t\b|\b\w+(?:'|’)(?:re|ve|ll|m|d)\b|\b(?:it|that|there|here|what|let|who|he|she)(?:'|’)s\b/gi);
+  const we = count(/\b(?:we|our|us)\b/gi), i = count(/\b(?:I|my|me)\b/g), you = count(/\byou(?:r)?\b/gi);
+  const ise = count(/\b\w+(?:is|ys)(?:e|ed|es|ing|ation|ations)\b/gi) - count(/\b(?:advertis|advis|compris|compromis|devis|exercis|revis|supervis|surpris|televis|wis|ris|analys|promis|premis|rais|prais|pois|nois|cris|bas|ca|u|ari|el|whi|rai|preci|conci)(?:e|ed|es|ing|ation)\b/gi);
+  const ize = count(/\b\w+(?:iz|yz)(?:e|ed|es|ing|ation|ations)\b/gi);
+  const openers = {}; a.sents.forEach(s => { const f = (s.match(/^["'“(]*([A-Za-z]+)/) || [])[1]; if(f) openers[f] = (openers[f] || 0) + 1; });
+  const topOpen = Object.entries(openers).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([f]) => f);
+  const connectors = ['However','Overall','Therefore','Hence','hence','so','because','For example','Similarly','Whilst','whereas','In addition','Also','Because','This shows','This means'].filter(c => count(new RegExp('\\b' + c.replace(' ', '\\s') + '\\b', c[0] === c[0].toUpperCase() ? 'g' : 'gi')) >= 2);
+  const short = a.lens.filter(n => n < 10).length / Math.max(1, a.lens.length), long = a.lens.filter(n => n > 28).length / Math.max(1, a.lens.length);
+  const lines = [
+    `Average sentence length about ${Math.round(a.mean)} words; ${Math.round(short * 100)}% of sentences under 10 words and ${Math.round(long * 100)}% over 28.`,
+    `Point of view: ${we > i * 2 && k(we) > 3 ? '"we/our" (writing as a team)' : k(i) > 3 ? 'first person "I"' : 'mostly impersonal'}${k(you) > 3 ? ', sometimes addresses the reader as "you"' : ''}.`,
+    `Contractions: ${k(contr) > 6 ? 'used often' : k(contr) > 1.5 ? 'used occasionally' : 'almost never'}.`,
+    ise + ize >= 3 ? `Spelling: ${ise > ize * 1.5 ? 'British (-ise, -isation)' : ize > ise * 1.5 ? 'American (-ize, -ization)' : 'mixed British and American; keep whatever the original passage uses'}.` : '',
+    `Parentheses ${k(count(/\(/g)) > 6 ? 'are common, for figures and short asides' : 'are used now and then'}; semicolons ${k(count(/;/g)) > 2 ? 'appear regularly' : 'are rare'}.`,
+    `Sentences often begin with: ${topOpen.join(', ')}.`,
+    connectors.length ? `Linking words this author actually uses: ${connectors.join(', ')}.` : '',
+    `States numbers and results directly, then says what they mean in a plain follow-up sentence.`
+  ].filter(Boolean);
+  return { mean: a.mean, cv: a.cv, lines };
+}
+function pickExcerpts(texts, chunk, budget = 2200){
+  const paras = [];
+  texts.forEach((t, si) => t.split(/\n\s*\n/).forEach((p, pi) => { p = p.trim(); const n = wc(p); if(n >= 20) paras.push({ si, pi, p, n }); }));
+  if(!paras.length) return '';
+  const total = paras.reduce((s, x) => s + x.n, 0);
+  let chosen = paras;
+  if(total > budget){
+    const ct = new Set(terms(chunk));
+    paras.forEach(x => { const ts = terms(x.p); let hit = 0; for(const w of ts) if(ct.has(w)) hit++; x.score = hit / Math.sqrt(ts.length + 4) + Math.min(1, x.n / 80) * .15; });
+    const sorted = [...paras].sort((a, b) => b.score - a.score);
+    chosen = []; let used = 0;
+    for(const x of sorted){ if(used + x.n > budget) continue; chosen.push(x); used += x.n; if(used > budget * .92) break; }
+    chosen.sort((a, b) => a.si - b.si || a.pi - b.pi);
+  }
+  return chosen.map(x => x.p).join('\n\n');
+}
+function issuesFor(text, o){
+  const a = analyze(text), out = [];
+  const prof = o && o.styleTexts.length ? styleProfile(o.styleTexts.join('\n\n')) : null;
+  if(prof && a.lens.length >= 4 && Math.abs(a.mean - prof.mean) / prof.mean > .25) out.push(`Average sentence length is ${a.mean.toFixed(1)} words, but the author's own writing averages ${prof.mean.toFixed(1)}. Move toward the author's length.`);
+  if(a.found.length) out.push('Stock AI phrases still present: ' + a.found.map(([l,,m]) => `"${m}"`).join(', ') + '. Replace every one.');
+  if(a.dashes) out.push(`${a.dashes} em/en dash${a.dashes>1?'es':''} remain. Remove all of them.`);
+  if(a.ingTails.length) out.push('Padded -ing clauses: ' + a.ingTails.slice(0,5).map(t => `"${t.trim().slice(0,70)}"`).join('; ') + '. Rewrite as separate sentences or cut.');
+  if(a.cv < .5 && a.lens.length >= 4) out.push(`Sentence lengths are too even (variation ${a.cv.toFixed(2)}; human prose is usually above 0.55). Add some much shorter sentences and a few longer ones.`);
+  if(a.flatRuns){
+    const runs = []; for(let i = 0; i < a.sents.length && runs.length < 4; i++){ if(a.flat[i] && (i === 0 || !a.flat[i-1])) runs.push(a.sents[i].slice(0,80)); }
+    out.push('Runs of same-length sentences start at: ' + runs.map(r => `"${r}…"`).join('; ') + '. Break each run up.');
+  }
+  if(a.repeatOpeners.length) out.push('Too many sentences start with: ' + a.repeatOpeners.map(([k,n]) => `"${k}" (${n}x)`).join(', ') + '.');
+  if(a.triads > Math.max(2, a.sents.length/4)) out.push(`Lists of three appear ${a.triads} times. Change some to two items or one.`);
+  return out;
+}
+/* ================= text utilities ================= */
+function chunkText(text, max = 3500){
+  const paras = text.replace(/\r/g,'').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  const pieces = [];
+  for(const p of paras){
+    if(p.length <= max){ pieces.push(p); continue; }
+    let cur = '';
+    for(const s of p.split(/(?<=[.!?])\s+/)){
+      if(cur && cur.length + s.length + 1 > max){ pieces.push(cur); cur = ''; }
+      cur = cur ? cur + ' ' + s : s;
+    }
+    if(cur) pieces.push(cur);
+  }
+  const chunks = []; let cur = '';
+  for(const p of pieces){
+    if(cur && cur.length + p.length + 2 > max){ chunks.push(cur); cur = ''; }
+    cur = cur ? cur + '\n\n' + p : p;
+  }
+  if(cur) chunks.push(cur);
+  return chunks;
+}
+function cleanReply(t){
+  return t.replace(/^\s*<(?:text|rewrite|final|original)>\s*/i,'').replace(/\s*<\/(?:text|rewrite|final|original)>\s*$/i,'')
+          .replace(/^(?:here(?:'|’)s|here is|below is|sure[,!])[^\n]*\n+/i,'')
+          .replace(/\n+(?:---+\s*)?(?:changes made|note|notes)\s*:[\s\S]*$/i,'').trim();
+}
+// Last-resort cleanup for punctuation tells the model left behind.
+function polish(t){
+  return t
+    .replace(/(\d)\s*[–—]\s*(\d)/g, '$1-$2')
+    .replace(/\s*[—–]\s*|\s+--\s+/g, (m, off, str) => {
+      const next = str.slice(off + m.length, off + m.length + 1);
+      return /[A-Z"(]/.test(next) ? '. ' : ', ';
+    })
+    .replace(/,\s*,/g, ',').replace(/,\s*([.!?])/g, '$1')
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+    .replace(/\*\*(.+?)\*\*/g, '$1');
+}
+
+/* ================= run ================= */
+const ERR = {
+  rate_limited: 'Too many rewrites from your connection. Wait a minute, then press Humanize again.',
+  daily_limit: 'This site has reached its rewrite limit for today. Try again tomorrow.',
+  busy: 'Claude is busy right now. Wait a moment, then press Humanize again.',
+  too_large: 'That section is too long. Split the text and try again.',
+  bad_origin: 'This page is not allowed to use the rewrite server. The site owner needs to add its address.',
+  not_configured: 'The rewrite server is missing its API key. The site owner needs to finish setting it up.',
+  refused: 'Claude declined to rewrite this part. Try different text.',
+  empty_completion: 'Claude returned nothing for this part. Try again.',
+  network: 'Could not reach the rewrite server. Check your connection, then press Humanize again.',
+};
+function setStatus(msg, err = false){ statusEl.textContent = msg; statusEl.classList.toggle('err', err); }
+function setRunning(on){
+  running = on; stopBtn.hidden = !on; runBtn.disabled = on || !API_URL;
+  runBtn.textContent = on ? 'Rewriting…' : 'Humanize';
+  input.readOnly = on;
+}
+// Sends one draft or revise request to the rewrite server and reads the streamed reply.
+async function ask(req, o, onPartial){
+  const useStyle = o.styleTexts.length > 0;
+  const prof = useStyle ? styleProfile(o.styleTexts.join('\n\n')) : null;
+  const body = { ...req, voice: o.voice, depth: o.depth, tier: o.tier,
+    excerpts: useStyle ? pickExcerpts(o.styleTexts, req.original).slice(0, 16000) : '', profile: prof ? prof.lines : [] };
+  let res;
+  try{
+    res = await fetch(API_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+  }catch(e){ throw { code: ctl.signal.aborted ? 'cancelled' : 'network' }; }
+  if(!res.ok){
+    let j = {}; try{ j = await res.json(); }catch{}
+    throw { code: j.error || 'upstream_error' };
+  }
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', text = '', stop = null;
+  try{
+    for(;;){
+      const { done, value } = await reader.read();
+      if(done) break;
+      buf += dec.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+      let k;
+      while((k = buf.indexOf('\n\n')) >= 0){
+        const evt = buf.slice(0, k); buf = buf.slice(k + 2);
+        const data = evt.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).join('');
+        if(!data) continue;
+        let j; try{ j = JSON.parse(data); }catch{ continue; }
+        if(j.type === 'content_block_delta' && j.delta && j.delta.type === 'text_delta'){ text += j.delta.text; onPartial(cleanReply(text)); }
+        else if(j.type === 'message_delta' && j.delta && j.delta.stop_reason) stop = j.delta.stop_reason;
+        else if(j.type === 'error') throw { code: j.error && j.error.type === 'overloaded_error' ? 'busy' : 'upstream_error', text: cleanReply(text) };
+      }
+    }
+  }catch(e){
+    if(e && e.code) throw e;
+    throw { code: ctl.signal.aborted ? 'cancelled' : 'network', text: cleanReply(text) };
+  }
+  if(stop === 'refusal') throw { code: 'refused' };
+  if(!text.trim()) throw { code: 'empty_completion' };
+  return { text: cleanReply(text), truncated: stop === 'max_tokens' };
+}
+async function run(){
+  if(running || !API_URL) return;
+  const src = input.value.trim();
+  if(!src){ setStatus('Paste some text or upload a file first.', true); return; }
+  const o = settings();
+  const chunks = chunkText(src);
+  const done = [];
+  let warned = false;
+  ctl = new AbortController();
+  setStatus(''); setRunning(true); output.value = ''; updateOut();
+  const label = (i, step) => (chunks.length > 1 ? `Part ${i+1}/${chunks.length} · ` : '') + step;
+  for(let i = 0; i < chunks.length; i++){
+    let current = '';
+    const show = t => { current = t; output.value = [...done, t].join('\n\n'); updateOut(false); };
+    try{
+      setStatus(label(i, 'drafting, thinking…'));
+      let r = await ask({ mode: 'draft', original: chunks[i], i, n: chunks.length }, o, t => { setStatus(label(i, 'drafting…')); show(t); });
+      show(r.text);
+      if(r.truncated) warned = true;
+      if(o.twoPass){
+        const draft = r.text;
+        setStatus(label(i, 'editing pass, thinking…'));
+        r = await ask({ mode: 'revise', original: chunks[i], draft, i, n: chunks.length, issues: issuesFor(draft, o) }, o, t => { setStatus(label(i, 'editing pass…')); show(t); });
+        // Keep the draft if the editing pass came back suspiciously short (lost content).
+        const final = r.text.length > draft.length * 0.6 ? r.text : draft;
+        if(r.truncated && final === r.text) warned = true;
+        show(final);
+      }
+      done.push(polish(current));
+      output.value = done.join('\n\n');
+    }catch(e){
+      const keep = e && e.text ? cleanReply(e.text) : current;
+      output.value = [...done, keep].filter(Boolean).join('\n\n');
+      if(e && e.code === 'cancelled') setStatus('Stopped. The text so far is kept.');
+      else setStatus(ERR[e && e.code] || 'The connection dropped. Press Humanize to try again.', true);
+      setRunning(false); updateOut(); return;
+    }
+  }
+  setRunning(false); updateOut();
+  setStatus(warned ? 'Done, but a part was cut short. Try smaller pieces.' : 'Done.', warned);
+}
+stopBtn.addEventListener('click', () => ctl && ctl.abort());
+runBtn.addEventListener('click', run);
+document.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); run(); } });
+
+/* ================= input / output ================= */
+let inTimer, outTimer, inRisk = null;
+function updateIn(){ clearTimeout(inTimer); inTimer = setTimeout(() => { const a = renderDiag($('#diagIn'), input.value); inRisk = a ? a.risk : null; updateCompare(); }, 200); }
+function updateOut(full = true){
+  $('#outEmpty').hidden = !!output.value;
+  if(full){ renderDiag($('#diagOut'), output.value); updateCompare(); }
+}
+function updateCompare(){
+  const el = $('#scoreCmp');
+  if(inRisk === null || !output.value.trim() || running){ el.hidden = true; return; }
+  const out = analyze(output.value).risk;
+  el.innerHTML = `Style risk <b class="${riskBand(inRisk)[1]}">${inRisk}</b> → <b class="${riskBand(out)[1]}">${out}</b>`;
+  el.hidden = false;
+}
+input.addEventListener('input', () => { $('#exampleBadge').hidden = true; updateIn(); });
+output.addEventListener('input', () => { clearTimeout(outTimer); outTimer = setTimeout(updateOut, 250); });
+$('#clearBtn').addEventListener('click', () => {
+  if(running) return;
+  input.value = ''; $('#exampleBadge').hidden = true; $('#srcMeta').textContent = ''; baseName = 'humanized'; updateIn(); input.focus();
+});
+
+// Reads a PDF, Word or text file. Resolves the text, or throws an Error whose message is viewer copy.
+async function extractText(file, progress){
+  const name = file.name || 'document';
+  const ext = name.split('.').pop().toLowerCase();
+  if(!['pdf','docx','txt','md'].includes(ext)) throw new Error('Use a PDF, .docx, .txt or .md file. Older .doc files need saving as .docx first.');
+  if(ext === 'pdf' && !window.pdfjsLib) throw new Error('The PDF reader did not load. Reload the page and try again.');
+  if(ext === 'docx' && !window.JSZip) throw new Error('The Word reader did not load. Reload the page and try again.');
+  let text;
+  try{
+    if(ext === 'pdf') text = await readPdf(file, progress);
+    else if(ext === 'docx') text = await readDocx(file);
+    else text = await file.text();
+  }catch(err){
+    console.error(err);
+    throw new Error(/password/i.test(String(err && err.message)) ? 'That PDF is password-protected. Remove the password and try again.' : 'Could not read that file. Try a PDF, .docx, .txt or .md file.');
+  }
+  text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  if(!text) throw new Error(ext === 'pdf' ? 'That PDF has no selectable text. It is probably a scan, which this tool cannot read.' : 'That file has no readable text.');
+  return text;
+}
+async function loadFile(file){
+  if(!file || running) return;
+  const name = file.name || 'document';
+  $('#srcMeta').textContent = 'Reading ' + name + '…';
+  try{
+    const text = await extractText(file, m => { $('#srcMeta').textContent = m; });
+    baseName = name.replace(/\.[^.]+$/, '') + ' (humanized)';
+    input.value = text; $('#exampleBadge').hidden = true;
+    $('#srcMeta').textContent = name; setStatus('');
+    updateIn();
+  }catch(err){
+    $('#srcMeta').textContent = '';
+    setStatus(err.message, true);
+  }
+}
+
+/* ================= style library ================= */
+// Samples live in this browser's localStorage. Nothing here is sent anywhere until a rewrite runs.
+const LIB_KEY = 'plainspoken.lib.v1', STYLES_KEY = 'plainspoken.styles.v1';
+let styles = [], libSel = new Set(), libSeen = new Set(), pendingDelete = null, libOk = true;
+try{ const s = JSON.parse(localStorage.getItem(LIB_KEY) || 'null'); if(s){ libSel = new Set(s.sel || []); libSeen = new Set(s.seen || []); } }catch{}
+try{ const v = JSON.parse(localStorage.getItem(STYLES_KEY) || '[]'); if(Array.isArray(v)) styles = v.filter(s => s && s.id && typeof s.text === 'string'); }catch{ libOk = false; }
+const saveSel = () => { try{ localStorage.setItem(LIB_KEY, JSON.stringify({ sel: [...libSel], seen: [...libSeen] })); }catch{} };
+function writeStyles(next){
+  localStorage.setItem(STYLES_KEY, JSON.stringify(next));   // throws when storage is full or blocked
+  styles = next;
+}
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+function activeStyleTexts(){
+  const out = styles.filter(s => libSel.has(s.id) && s.text).map(s => s.text);
+  const loose = $('#styleSample').value.trim();
+  if(loose) out.push(loose.slice(0, 60000));
+  return out;
+}
+function renderLib(){
+  const list = $('#libList');
+  list.innerHTML = '';
+  for(const s of styles){
+    const li = document.createElement('li');
+    const lab = document.createElement('label');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'sty-' + s.id; cb.checked = libSel.has(s.id);
+    cb.addEventListener('change', () => { cb.checked ? libSel.add(s.id) : libSel.delete(s.id); saveSel(); updateLibCount(); });
+    lab.htmlFor = cb.id;
+    const nm = document.createElement('span'); nm.className = 'lib-name'; nm.textContent = s.name || 'Untitled sample';
+    lab.append(cb, nm);
+    const meta = document.createElement('span'); meta.className = 'lib-meta'; meta.textContent = (s.words || wc(s.text || '')).toLocaleString() + ' words';
+    const del = document.createElement('button'); del.className = 'icon-btn'; del.textContent = 'Delete'; del.setAttribute('aria-label', 'Delete ' + (s.name || 'sample'));
+    del.addEventListener('click', () => askDelete(s));
+    li.append(lab, meta, del);
+    list.append(li);
+  }
+  $('#libNote').hidden = styles.length > 0;
+  if(!styles.length) $('#libNote').textContent = libOk
+    ? 'No saved samples yet. Paste your own writing below or load a file, then save it.'
+    : 'This browser is blocking saved samples (private window or blocked site data). You can still paste a sample below for one rewrite.';
+  updateLibCount();
+}
+function updateLibCount(){
+  const n = styles.filter(s => libSel.has(s.id)).length + ($('#styleSample').value.trim() ? 1 : 0);
+  $('#libCount').textContent = n ? `· ${n} in use` : '· off';
+}
+function askDelete(s){
+  pendingDelete = s;
+  $('#confirmText').textContent = `Delete "${s.name || 'Untitled sample'}" from this browser?`;
+  $('#confirmDel').hidden = false; $('#confirmNo').focus();
+}
+$('#confirmNo').addEventListener('click', () => { pendingDelete = null; $('#confirmDel').hidden = true; });
+$('#confirmYes').addEventListener('click', () => {
+  const s = pendingDelete; pendingDelete = null; $('#confirmDel').hidden = true;
+  if(!s) return;
+  try{ writeStyles(styles.filter(x => x.id !== s.id)); libSel.delete(s.id); saveSel(); renderLib(); setStatus('Sample deleted.'); }
+  catch(e){ setStatus('Could not delete that sample. This browser is blocking site storage.', true); console.error(e); }
+});
+$('#saveStyle').addEventListener('click', () => {
+  const text = $('#styleSample').value.trim();
+  if(wc(text) < 80){ setStatus('Add at least 80 words of your own writing before saving.', true); return; }
+  const clipped = text.slice(0, 120000);
+  const name = $('#styleName').value.trim().slice(0, 120) || 'Writing sample ' + (styles.length + 1);
+  const s = { id: newId(), name, text: clipped, words: wc(clipped), createdAt: new Date().toISOString() };
+  try{
+    writeStyles([...styles, s]);
+    libSel.add(s.id); libSeen.add(s.id); saveSel();
+    $('#styleSample').value = ''; $('#styleName').value = '';
+    renderLib();
+    setStatus(clipped.length < text.length ? 'Saved the first 120,000 characters in this browser.' : 'Saved in this browser.');
+  }catch(e){
+    setStatus(e && e.name === 'QuotaExceededError' ? 'This browser has no room for more samples. Delete one first.' : 'Could not save. This browser is blocking site storage. The text box is still used for this rewrite.', true);
+    console.error(e);
+  }
+});
+$('#styleSample').addEventListener('input', updateLibCount);
+$('#styleFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if(!file) return;
+  $('#libNote').hidden = false; $('#libNote').textContent = 'Reading ' + file.name + '…';
+  try{
+    const text = await extractText(file, m => { $('#libNote').textContent = m; });
+    $('#styleSample').value = text;
+    if(!$('#styleName').value.trim()) $('#styleName').value = file.name.replace(/\.[^.]+$/, '');
+    setStatus('Sample loaded. Remove anything you did not write yourself, then save it.');
+  }catch(err){ setStatus(err.message, true); }
+  renderLib();
+});
+window.addEventListener('storage', ev => {
+  if(ev.key !== STYLES_KEY) return;
+  try{ const v = JSON.parse(ev.newValue || '[]'); if(Array.isArray(v)){ styles = v; renderLib(); } }catch{}
+});
+$('#file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { if([...(e.dataTransfer?.types || [])].includes('Files')){ e.preventDefault(); drop.classList.add('over'); } }));
+drop.addEventListener('dragleave', e => { if(!drop.contains(e.relatedTarget)) drop.classList.remove('over'); });
+drop.addEventListener('drop', e => { drop.classList.remove('over'); if(e.dataTransfer?.files?.length){ e.preventDefault(); loadFile(e.dataTransfer.files[0]); } });
+
+async function readPdf(file, progress = () => {}){
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pages = [];
+  for(let p = 1; p <= pdf.numPages; p++){
+    progress(`Reading page ${p} of ${pdf.numPages}…`);
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    const lines = []; let cur = '', lastY = null, lastH = 10, lastEnd = null;
+    for(const it of tc.items){
+      if(!('str' in it)) continue;
+      const x = it.transform[4], y = it.transform[5];
+      if(lastY !== null && it.str.trim() && Math.abs(y - lastY) > Math.max(2, lastH * .4)){ lines.push({ text: cur.trim(), y: lastY, h: lastH }); cur = ''; lastEnd = null; }
+      if(cur && lastEnd !== null && x - lastEnd > 1 && !cur.endsWith(' ') && !it.str.startsWith(' ')) cur += ' ';
+      cur += it.str;
+      if(it.str.trim()){ lastY = y; lastH = it.height || lastH; }
+      lastEnd = x + (it.width || 0);
+    }
+    if(cur.trim()) lines.push({ text: cur.trim(), y: lastY, h: lastH });
+    const paras = []; let para = '', prev = null;
+    for(const ln of lines){
+      if(!ln.text) continue;
+      const gap = prev ? prev.y - ln.y : 0;
+      if(prev && (gap > prev.h * 1.75 || gap < -prev.h)){ paras.push(para); para = ''; }
+      if(/[A-Za-z]-$/.test(para) && /^[a-z]/.test(ln.text)) para = para.slice(0, -1) + ln.text;
+      else para = para ? para + ' ' + ln.text : ln.text;
+      prev = ln;
+    }
+    if(para) paras.push(para);
+    pages.push(paras.map(t => t.replace(/\s{2,}/g, ' ')).filter(t => !/^(?:page\s*)?\d{1,4}(?:\s*(?:of|\/)\s*\d{1,4})?$/i.test(t)).join('\n\n'));
+  }
+  return pages.join('\n\n');
+}
+async function readDocx(file){
+  const zip = await JSZip.loadAsync(file);
+  const entry = zip.file('word/document.xml');
+  if(!entry) throw new Error('not a docx');
+  const doc = new DOMParser().parseFromString(await entry.async('string'), 'application/xml');
+  const out = [];
+  for(const p of doc.getElementsByTagName('w:p')){
+    let t = '';
+    for(const n of p.getElementsByTagName('*')){
+      if(n.tagName === 'w:t') t += n.textContent;
+      else if(n.tagName === 'w:tab') t += ' ';
+      else if(n.tagName === 'w:br') t += ' ';
+    }
+    t = t.replace(/\s+/g, ' ').trim(); if(!t) continue;
+    const st = p.getElementsByTagName('w:pStyle')[0];
+    const sv = st ? (st.getAttribute('w:val') || '') : '';
+    const hm = sv.match(/^Heading\s?(\d)/i);
+    if(hm) t = '#'.repeat(Math.min(3, +hm[1])) + ' ' + t;
+    else if(/^Title$/i.test(sv)) t = '# ' + t;
+    else if(p.getElementsByTagName('w:numPr').length) t = '- ' + t;
+    out.push(t);
+  }
+  return out.join('\n\n');
+}
+
+/* ================= export ================= */
+function toBlocks(text){
+  const out = [];
+  for(const raw of text.replace(/\r/g,'').split(/\n\s*\n/)){
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+    let para = [];
+    const flush = () => { if(para.length){ out.push({ type:'p', text: para.join(' ') }); para = []; } };
+    for(const l of lines){
+      let m;
+      if((m = l.match(/^(#{1,3})\s+(.*)$/))){ flush(); out.push({ type:'h', level:m[1].length, text:m[2] }); }
+      else if((m = l.match(/^[-*•]\s+(.*)$/))){ flush(); out.push({ type:'li', mark:'•', text:m[1] }); }
+      else if((m = l.match(/^(\d+[.)])\s+(.*)$/))){ flush(); out.push({ type:'li', mark:m[1], text:m[2] }); }
+      else para.push(l);
+    }
+    flush();
+  }
+  return out.map(b => ({ ...b, text: b.text.replace(/\*\*(.+?)\*\*/g,'$1').replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$|[.,;:])/g,'$1$2') }));
+}
+const xmlEsc = s => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g,'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function buildDocx(text){
+  if(!window.JSZip) throw new Error('JSZip missing');
+  const run = (t, size, bold, font) => `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${bold?'<w:b/>':''}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r>`;
+  const body = toBlocks(text).map(b => {
+    if(b.type === 'h') return `<w:p><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/></w:pPr>${run(b.text, b.level===1?34:b.level===2?28:24, true, 'Calibri')}</w:p>`;
+    if(b.type === 'li') return `<w:p><w:pPr><w:spacing w:after="80" w:line="300" w:lineRule="auto"/><w:ind w:left="480" w:hanging="300"/></w:pPr>${run(b.mark, 22, false, 'Georgia')}<w:r><w:tab/></w:r>${run(b.text, 22, false, 'Georgia')}</w:p>`;
+    return `<w:p><w:pPr><w:spacing w:after="160" w:line="300" w:lineRule="auto"/></w:pPr>${run(b.text, 22, false, 'Georgia')}</w:p>`;
+  }).join('');
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return zip.generateAsync({ type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+function pdfSafe(s){
+  return s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/—/g,' - ').replace(/–/g,'-').replace(/…/g,'...').replace(/•/g,'-')
+          .replace(/[   ]/g,' ').replace(/[^\x09\x0A\x0D\x20-\x7E\xA1-\xFF]/g,'?');
+}
+function buildPdf(text){
+  if(!window.jspdf) throw new Error('jsPDF missing');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'pt', format:'letter' });
+  const M = 72, W = doc.internal.pageSize.getWidth() - 2*M, H = doc.internal.pageSize.getHeight();
+  let y = M;
+  const write = (str, font, style, size, lead, indent = 0, before = 0, after = 0) => {
+    doc.setFont(font, style); doc.setFontSize(size);
+    if(y > M) y += before;
+    const lines = doc.splitTextToSize(pdfSafe(str), W - indent);
+    if(style === 'bold' && y + lead * 3 > H - M){ doc.addPage(); y = M; }
+    for(const ln of lines){
+      if(y + lead > H - M){ doc.addPage(); y = M; }
+      doc.text(ln, M + indent, y + size); y += lead;
+    }
+    y += after;
+  };
+  for(const b of toBlocks(text)){
+    if(b.type === 'h'){ const s = b.level===1?18:b.level===2?14.5:12.5; write(b.text, 'helvetica', 'bold', s, s*1.35, 0, 10, 6); }
+    else if(b.type === 'li') write(b.mark + '  ' + b.text, 'times', 'normal', 11.5, 16.5, 16, 0, 4);
+    else write(b.text, 'times', 'normal', 11.5, 16.5, 0, 0, 9);
+  }
+  return doc.output('blob');
+}
+function saveFile(name, blob){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+document.querySelectorAll('[data-fmt]').forEach(btn => btn.addEventListener('click', async () => {
+  const text = output.value.trim();
+  if(!text){ setStatus('Nothing to download yet. Run a rewrite first.', true); return; }
+  if(running){ setStatus('Wait for the rewrite to finish first.', true); return; }
+  const fmt = btn.dataset.fmt;
+  try{
+    btn.disabled = true;
+    const data = fmt === 'txt' ? text : fmt === 'docx' ? await buildDocx(text) : buildPdf(text);
+    saveFile(`${baseName}.${fmt}`, fmt === 'txt' ? new Blob([data], { type: 'text/plain;charset=utf-8' }) : data);
+    setStatus(`Saved the ${fmt === 'docx' ? 'Word file' : fmt === 'pdf' ? 'PDF' : 'text file'}.`);
+  }catch(e){
+    setStatus('Could not build that file. Reload the page and try again.', true); console.error(e);
+  }finally{ btn.disabled = false; }
+}));
+$('#copyBtn').addEventListener('click', async () => {
+  if(!output.value){ setStatus('Nothing to copy yet.', true); return; }
+  try{ await navigator.clipboard.writeText(output.value); setStatus('Copied.'); }
+  catch{ output.focus(); output.select(); setStatus('Text selected. Press Ctrl+C or ⌘C to copy.'); }
+});
+
+/* ================= boot ================= */
+input.value = EXAMPLE;
+inRisk = renderDiag($('#diagIn'), input.value).risk;
+updateOut();
+if(!API_URL){ $('#unavail').hidden = false; runBtn.textContent = 'Humanize'; runBtn.disabled = true; }
+else setRunning(false);
+renderLib();
+</script>
+</body>
+</html>

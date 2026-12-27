@@ -1,0 +1,25 @@
+name = "plainspoken"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+
+[vars]
+# Pages that may call this server, comma separated.
+ALLOWED_ORIGINS = "https://david6070.github.io"
+# Models for the "Best" and "Faster" settings. Opus (claude-opus-5-5) writes best but costs the most.
+MODEL_BEST = "claude-sonnet-5-5"
+MODEL_FAST = "claude-haiku-5-5"
+# Site-wide cap on requests per day (each section of a rewrite uses 1-2). Only applies with the USAGE binding below.
+DAILY_LIMIT = "400"
+
+# Per-visitor limit: 20 requests a minute from one IP address.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+# Optional daily cap. Create the namespace with
+#   npx wrangler kv namespace create USAGE
+# then uncomment these lines and paste the id it prints.
+# [[kv_namespaces]]
+# binding = "USAGE"
+# id = "PASTE_ID_HERE"
